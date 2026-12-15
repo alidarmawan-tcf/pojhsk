@@ -3,236 +3,352 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard Monitoring MP OJT HSK</title>
+  <title>Monitoring OJT & Training</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen p-4 md:p-8">
+<body class="bg-slate-900 text-slate-200 font-sans antialiased">
 
-  <div class="max-w-7xl mx-auto space-y-6">
+  <div class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+    
     <!-- Header -->
-    <div class="flex flex-col md:flex-row justify-between items-start md:items-center bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-xl gap-4">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-800 pb-4">
       <div>
-        <h1 class="text-2xl font-bold text-white flex items-center gap-2">
-          <i class="fa-solid fa-users-gear text-emerald-400"></i> Dashboard Monitoring MP OJT
-        </h1>
-        <p class="text-slate-400 text-sm mt-1">Portal Trainer untuk Monitoring Absensi, Nilai Test & WhatsApp Direct</p>
+        <h1 class="text-xl font-bold text-white tracking-tight">Dashboard Monitoring OJT</h1>
+        <p class="text-xs text-slate-400">WIP - SSOT [POJ-HSK] ALL ROLE</p>
       </div>
-      <button onclick="loadData()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-medium text-sm transition flex items-center gap-2">
-        <i class="fa-solid fa-rotate"></i> Refresh Data
+      <button onclick="loadData()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium px-4 py-2 rounded-lg transition shadow-sm flex items-center gap-2">
+        <span>Refresh Data</span>
       </button>
     </div>
 
+    <!-- Kartu Ringkasan Statistik -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-4">
+        <p class="text-xs text-slate-400">Total Man Power (Terfilter)</p>
+        <p id="statTotalMp" class="text-2xl font-bold text-white mt-1">0</p>
+      </div>
+      <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-4">
+        <p class="text-xs text-slate-400">Tingkat Kehadiran (Day 1–5)</p>
+        <p id="statAttendance" class="text-2xl font-bold text-emerald-400 mt-1">0%</p>
+      </div>
+      <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-4">
+        <p class="text-xs text-slate-400">Rata-rata Nilai Post-Test</p>
+        <p id="statAvgScore" class="text-2xl font-bold text-amber-400 mt-1">0</p>
+      </div>
+    </div>
+
     <!-- Filter & Search Bar -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 bg-slate-800 p-4 rounded-xl border border-slate-700">
-      <!-- Search (Ditambahkan pencarian Staff ID) -->
-      <input type="text" id="searchInput" onkeyup="filterData()" placeholder="Cari Nama / Staff ID / PN..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500 col-span-1 sm:col-span-2 lg:col-span-1">
-      
-      <!-- Filter Role -->
-      <select id="roleFilter" onchange="filterData()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
-        <option value="">Semua Role</option>
-      </select>
+    <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        
+        <!-- Search Input -->
+        <input 
+          type="text" 
+          id="searchInput" 
+          onkeyup="filterData()" 
+          placeholder="Cari Nama, ID, HUB, HSK..." 
+          class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+        >
 
-      <!-- Filter Batch -->
-      <select id="batchFilter" onchange="filterData()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
-        <option value="">Semua Batch</option>
-      </select>
+        <!-- Role Filter -->
+        <select id="roleFilter" onchange="filterData()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+          <option value="">Semua Role</option>
+        </select>
 
-      <!-- Filter HUB -->
-      <select id="hubFilter" onchange="filterData()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
-        <option value="">Semua HUB</option>
-      </select>
+        <!-- Batch Filter -->
+        <select id="batchFilter" onchange="filterData()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+          <option value="">Semua Batch</option>
+        </select>
 
-      <!-- Filter Ranger -->
-      <select id="rangerFilter" onchange="filterData()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
-        <option value="">Semua Ranger</option>
-      </select>
+        <!-- HUB Filter (Trigger update opsi HSK saat berubah) -->
+        <select id="hubFilter" onchange="onHubChange()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+          <option value="">Semua HUB</option>
+        </select>
+
+        <!-- HSK Filter -->
+        <select id="hskFilter" onchange="filterData()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+          <option value="">Semua HSK</option>
+        </select>
+
+        <!-- Ranger Filter -->
+        <select id="rangerFilter" onchange="filterData()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+          <option value="">Semua Ranger</option>
+        </select>
+      </div>
+
+      <!-- Baris Info Hasil & Tombol Reset -->
+      <div class="flex justify-between items-center pt-1">
+        <span id="filterCountLabel" class="text-[11px] text-slate-400">Menampilkan 0 data</span>
+        <button 
+          onclick="resetFilters()" 
+          class="text-xs text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 px-3 py-1.5 rounded-lg transition"
+        >
+          Reset Filter
+        </button>
+      </div>
     </div>
 
-    <!-- Total Display Count -->
-    <div class="flex justify-between items-center text-xs text-slate-400 px-1">
-      <span>Menampilkan data ter-filter</span>
-      <div>Total Ditemukan: <span id="countDisplay" class="font-bold text-emerald-400 text-sm">0</span> MP</div>
-    </div>
-
-    <!-- Tabel Data MP -->
-    <div class="bg-slate-800 rounded-2xl border border-slate-700 overflow-hidden shadow-xl">
+    <!-- Table Container -->
+    <div class="bg-slate-800 border border-slate-700 rounded-xl overflow-hidden shadow-lg">
       <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs text-slate-300">
-          <thead class="bg-slate-900/80 text-slate-400 uppercase tracking-wider border-b border-slate-700">
-            <tr>
-              <th class="p-3">Nama / Role</th>
-              <th class="p-3">Staff ID</th>
-              <th class="p-3">HUB / HSK</th>
-              <th class="p-3">Batch</th>
-              <th class="p-3">Ranger</th>
-              <th class="p-3 text-center">Absensi (D1-D5)</th>
-              <th class="p-3 text-center">Pre / Post Test</th>
-              <th class="p-3 text-center">Quiz D4</th>
-              <th class="p-3 text-center">Avg OSAT</th>
-              <th class="p-3 text-center">Aksi WA</th>
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-900/70 border-b border-slate-700 text-[11px] uppercase tracking-wider text-slate-400">
+              <th class="py-3 px-4">Kandidat / Staff ID</th>
+              <th class="py-3 px-4">Role & Batch</th>
+              <th class="py-3 px-4">HUB / HSK</th>
+              <th class="py-3 px-4">Ranger</th>
+              <th class="py-3 px-4 text-center">Absensi (D1 - D5)</th>
+              <th class="py-3 px-4 text-center">Post-Test</th>
+              <th class="py-3 px-4 text-right">Aksi</th>
             </tr>
           </thead>
-          <tbody id="tableBody" class="divide-y divide-slate-700/50">
+          <tbody id="tableBody" class="divide-y divide-slate-700/60 text-xs">
             <tr>
-              <td colspan="10" class="p-8 text-center text-slate-500">Memuat data dari Report Master...</td>
+              <td colspan="7" class="py-8 text-center text-slate-400">Memuat data...</td>
             </tr>
           </tbody>
         </table>
       </div>
     </div>
+
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbxvmY_kYLcx66wtWKc6kMNdFfl4i1bUhqAc1fzsjeSWN9pSKdR0EKnVu-0IS_6JVmw9/exec?action=report_master"; 
     let allData = [];
 
-    async function loadData() {
-      const tbody = document.getElementById("tableBody");
-      tbody.innerHTML = `<tr><td colspan="10" class="p-8 text-center text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Mengambil data terbaru...</td></tr>`;
-
-      const cacheBusterUrl = API_URL + "&_t=" + new Date().getTime();
-
-      try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 15000);
-
-        const response = await fetch(cacheBusterUrl, { signal: controller.signal });
-        clearTimeout(timeoutId);
-
-        const result = await response.json();
-        if (result.status === "success") {
-          allData = result.data;
-          populateDropdowns(allData);
-          renderTable(allData);
-        } else {
-          tbody.innerHTML = `<tr><td colspan="10" class="p-8 text-center text-rose-400">Gagal memuat data: ${result.message || result.error}</td></tr>`;
-        }
-      } catch (err) {
-        if (err.name === 'AbortError') {
-          tbody.innerHTML = `<tr><td colspan="10" class="p-8 text-center text-amber-400">Koneksi lambat/timeout. Silakan klik tombol <b>Refresh Data</b> di atas.</td></tr>`;
-        } else {
-          tbody.innerHTML = `<tr><td colspan="10" class="p-8 text-center text-rose-400">Gagal terhubung ke API. Pastikan Web App GAS di-deploy dengan akses <b>Anyone</b>.</td></tr>`;
-        }
+    // Ambil data dari Google Apps Script
+    function loadData() {
+      document.getElementById("tableBody").innerHTML = `
+        <tr><td colspan="7" class="py-8 text-center text-slate-400">Memuat data dari spreadsheet...</td></tr>
+      `;
+      
+      if (typeof google !== 'undefined' && google.script) {
+        google.script.run
+          .withSuccessHandler(onDataLoaded)
+          .withFailureHandler(err => {
+            document.getElementById("tableBody").innerHTML = `
+              <tr><td colspan="7" class="py-8 text-center text-rose-400">Gagal memuat data: ${err.message}</td></tr>
+            `;
+          })
+          .getData(); // Pastikan nama fungsi di Code.gs sesuai (misal: getData)
       }
     }
 
+    function onDataLoaded(data) {
+      allData = data || [];
+      populateDropdowns(allData);
+      filterData();
+    }
+
+    // Isi seluruh opsi dropdown awal
     function populateDropdowns(data) {
       const roles = new Set();
       const batches = new Set();
       const hubs = new Set();
+      const hsks = new Set();
       const rangers = new Set();
 
       data.forEach(item => {
         if (item['Role']) roles.add(item['Role']);
         if (item['Batch'] !== undefined && item['Batch'] !== "") batches.add(item['Batch']);
         if (item['HUB']) hubs.add(item['HUB']);
+        if (item['HSK']) hsks.add(item['HSK']);
         if (item['Ranger']) rangers.add(item['Ranger']);
       });
 
       fillSelect('roleFilter', Array.from(roles).sort(), 'Semua Role');
-      fillSelect('batchFilter', Array.from(batches).sort((a,b) => a - b), 'Semua Batch', 'Batch ');
+      fillSelect('batchFilter', Array.from(batches).sort((a, b) => a - b), 'Semua Batch', 'Batch ');
       fillSelect('hubFilter', Array.from(hubs).sort(), 'Semua HUB');
+      fillSelect('hskFilter', Array.from(hsks).sort(), 'Semua HSK');
       fillSelect('rangerFilter', Array.from(rangers).sort(), 'Semua Ranger');
     }
 
-    function fillSelect(elementId, items, defaultText, prefix = '') {
+    // Dependent Dropdown: Saat HUB dipilih, opsi HSK otomatis menyesuaikan
+    function onHubChange() {
+      const selectedHub = document.getElementById("hubFilter").value;
+      const hsks = new Set();
+
+      allData.forEach(item => {
+        if (selectedHub === "" || item['HUB'] === selectedHub) {
+          if (item['HSK']) hsks.add(item['HSK']);
+        }
+      });
+
+      fillSelect('hskFilter', Array.from(hsks).sort(), 'Semua HSK');
+      filterData();
+    }
+
+    function fillSelect(elementId, items, defaultLabel, prefix = '') {
       const select = document.getElementById(elementId);
-      select.innerHTML = `<option value="">${defaultText}</option>`;
+      select.innerHTML = `<option value="">${defaultLabel}</option>`;
       items.forEach(val => {
-        select.innerHTML += `<option value="${val}">${prefix}${val}</option>`;
+        const option = document.createElement('option');
+        option.value = val;
+        option.textContent = prefix + val;
+        select.appendChild(option);
       });
     }
 
+    // Reset semua filter ke kondisi awal
+    function resetFilters() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("roleFilter").value = "";
+      document.getElementById("batchFilter").value = "";
+      document.getElementById("hubFilter").value = "";
+      
+      // Kembalikan semua opsi HSK seperti awal
+      const allHsks = new Set();
+      allData.forEach(item => { if (item['HSK']) allHsks.add(item['HSK']); });
+      fillSelect('hskFilter', Array.from(allHsks).sort(), 'Semua HSK');
+
+      document.getElementById("rangerFilter").value = "";
+      filterData();
+    }
+
+    // Logika utama filtering
     function filterData() {
-      const search = document.getElementById("searchInput").value.toLowerCase();
+      const search = document.getElementById("searchInput").value.toLowerCase().trim();
       const role = document.getElementById("roleFilter").value;
       const batch = document.getElementById("batchFilter").value;
       const hub = document.getElementById("hubFilter").value;
+      const hsk = document.getElementById("hskFilter").value;
       const ranger = document.getElementById("rangerFilter").value;
 
-      let filtered = allData.filter(mp => {
-        const matchSearch = (mp['Nama Lengkap'] || '').toLowerCase().includes(search) ||
-                            (mp['Staff ID'] || '').toString().toLowerCase().includes(search) ||
-                            (mp['PN_Checker'] || '').toString().includes(search);
+      const filtered = allData.filter(mp => {
+        const matchSearch = search === "" ||
+          String(mp['Nama Lengkap'] || '').toLowerCase().includes(search) ||
+          String(mp['Staff ID'] || '').toLowerCase().includes(search) ||
+          String(mp['PN_Checker'] || '').toLowerCase().includes(search) ||
+          String(mp['HUB'] || '').toLowerCase().includes(search) ||
+          String(mp['HSK'] || '').toLowerCase().includes(search);
+
         const matchRole = role === "" || mp['Role'] === role;
-        const matchBatch = batch === "" || mp['Batch'].toString() === batch;
+        const matchBatch = batch === "" || String(mp['Batch'] ?? '') === batch;
         const matchHub = hub === "" || mp['HUB'] === hub;
+        const matchHsk = hsk === "" || mp['HSK'] === hsk;
         const matchRanger = ranger === "" || mp['Ranger'] === ranger;
 
-        return matchSearch && matchRole && matchBatch && matchHub && matchRanger;
+        return matchSearch && matchRole && matchBatch && matchHub && matchHsk && matchRanger;
       });
 
+      updateSummaryCards(filtered);
       renderTable(filtered);
     }
 
+    // Hitung statistik otomatis berdasarkan data terfilter
+    function updateSummaryCards(data) {
+      document.getElementById("statTotalMp").textContent = data.length;
+      document.getElementById("filterCountLabel").textContent = `Menampilkan ${data.length} dari ${allData.length} data`;
+
+      let totalHadir = 0;
+      let totalSesiAbsen = 0;
+      let totalScore = 0;
+      let countScore = 0;
+
+      const dayKeys = ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5'];
+
+      data.forEach(mp => {
+        // Hitung rasio kehadiran (menganggap 'H' atau 'Hadir' sebagai hadir)
+        dayKeys.forEach(day => {
+          const val = String(mp[day] || '').trim().toUpperCase();
+          if (val !== '' && val !== '-') {
+            totalSesiAbsen++;
+            if (val === 'H' || val === 'HADIR') totalHadir++;
+          }
+        });
+
+        // Hitung rata-rata Post-Test (sesuaikan nama key jika berbeda di sheet)
+        const rawScore = parseFloat(mp['Post Test'] ?? mp['Post-Test'] ?? mp['Score']);
+        if (!isNaN(rawScore)) {
+          totalScore += rawScore;
+          countScore++;
+        }
+      });
+
+      const attendanceRate = totalSesiAbsen > 0 ? Math.round((totalHadir / totalSesiAbsen) * 100) : 0;
+      const avgScore = countScore > 0 ? (totalScore / countScore).toFixed(1) : 0;
+
+      document.getElementById("statAttendance").textContent = `${attendanceRate}%`;
+      document.getElementById("statAvgScore").textContent = avgScore;
+    }
+
+    // Render baris tabel
     function renderTable(data) {
       const tbody = document.getElementById("tableBody");
-      document.getElementById("countDisplay").innerText = data.length;
-
+      
       if (data.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="10" class="p-8 text-center text-slate-500">Tidak ada data MP yang cocok.</td></tr>`;
+        tbody.innerHTML = `
+          <tr><td colspan="7" class="py-8 text-center text-slate-400">Tidak ada data yang cocok dengan filter.</td></tr>
+        `;
         return;
       }
 
       tbody.innerHTML = data.map(mp => {
-        const getBadge = (status) => status === 'Hadir' 
-          ? `<span class="bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded text-[10px]">H</span>`
-          : `<span class="bg-rose-500/20 text-rose-400 px-1.5 py-0.5 rounded text-[10px]">TH</span>`;
-
-        const d1 = getBadge(mp['Day 1']);
-        const d2 = getBadge(mp['Day 2']);
-        const d3 = getBadge(mp['Day 3']);
-        const d4 = getBadge(mp['Day 4']);
-        const d5 = getBadge(mp['Day 5']);
-
-        const namaMitra = mp['Nama Lengkap'] || 'Kakak';
-        const namaTrainer = mp['Ranger'] || 'Trainer OJT';
+        const nama = mp['Nama Lengkap'] || '-';
+        const staffId = mp['Staff ID'] || '-';
+        const role = mp['Role'] || '-';
+        const batch = mp['Batch'] ? `Batch ${mp['Batch']}` : '-';
+        const hub = mp['HUB'] || '-';
+        const hsk = mp['HSK'] || '-';
+        const ranger = mp['Ranger'] || '-';
+        const score = mp['Post Test'] ?? mp['Post-Test'] ?? mp['Score'] ?? '-';
         
-        const rawText = `[Konfirmasi Kehadiran OJT Mitra ASTRO] Halo ${namaMitra} , saya ${namaTrainer} dari tim Trainer OJT. Saya ingin melakukan konfirmasi terkait jadwal OJT Day 1 hari ini, untuk kehadiran kakak sesuai undangan yang diterima. Boleh dibantu konfirmasi ataupun kendalanya kak?`;
+        // Format nomor HP untuk WhatsApp
+        let phone = String(mp['No HP'] || mp['Phone'] || '').replace(/[^0-9]/g, '');
+        if (phone.startsWith('0')) phone = '62' + phone.slice(1);
         
-        const waMsg = encodeURIComponent(rawText);
-        const waDirectUrl = mp['WA_Link'] !== '#' ? `${mp['WA_Link']}?text=${waMsg}` : '#';
+        const waText = encodeURIComponent(`Halo ${nama}, mengingatkan untuk jadwal OJT hari ini. Mohon konfirmasi kehadirannya ya.`);
+        const waLink = phone ? `https://wa.me/${phone}?text=${waText}` : '#';
 
         return `
           <tr class="hover:bg-slate-700/30 transition">
-            <td class="p-3">
-              <div class="font-semibold text-white">${mp['Nama Lengkap']}</div>
-              <div class="text-[11px] text-slate-400">${mp['Role'] || '-'}</div>
+            <td class="py-3 px-4">
+              <div class="font-medium text-white">${nama}</div>
+              <div class="text-[11px] text-slate-400">${staffId}</div>
             </td>
-            <td class="p-3 font-mono font-medium text-emerald-400">
-              ${mp['Staff ID'] || '<span class="text-slate-600">-</span>'}
+            <td class="py-3 px-4">
+              <span class="inline-block bg-slate-700 text-slate-200 px-2 py-0.5 rounded text-[11px]">${role}</span>
+              <div class="text-[11px] text-slate-400 mt-1">${batch}</div>
             </td>
-            <td class="p-3">
-              <span class="px-2 py-0.5 bg-slate-700 rounded text-slate-200 font-mono">${mp['HUB'] || '-'}</span>
-              <span class="text-slate-400 ml-1">(${mp['HSK'] || '-'})</span>
+            <td class="py-3 px-4">
+              <div class="text-slate-200 font-medium">${hub}</div>
+              <div class="text-[11px] text-emerald-400">${hsk}</div>
             </td>
-            <td class="p-3 font-medium">Batch ${mp['Batch'] || '-'}</td>
-            <td class="p-3 text-slate-300 font-medium">${mp['Ranger'] || '<span class="text-slate-600">-</span>'}</td>
-            <td class="p-3 text-center">
-              <div class="flex justify-center gap-1">
-                ${d1}${d2}${d3}${d4}${d5}
+            <td class="py-3 px-4 text-slate-300">${ranger}</td>
+            <td class="py-3 px-4">
+              <div class="flex items-center justify-center gap-1">
+                ${renderDayBadge(mp['Day 1'])}
+                ${renderDayBadge(mp['Day 2'])}
+                ${renderDayBadge(mp['Day 3'])}
+                ${renderDayBadge(mp['Day 4'])}
+                ${renderDayBadge(mp['Day 5'])}
               </div>
             </td>
-            <td class="p-3 text-center font-mono">
-              <span class="text-blue-400">${mp['Pre-Test Day 1'] || 0}</span> / 
-              <span class="text-emerald-400 font-semibold">${mp['Post-Test Day 1'] || 0}</span>
-            </td>
-            <td class="p-3 text-center font-mono font-semibold text-amber-400">${mp['Quiz Day 4'] || 0}</td>
-            <td class="p-3 text-center font-mono">${mp['Average O-SAT'] ? Number(mp['Average O-SAT']).toFixed(1) : '-'}</td>
-            <td class="p-3 text-center">
-              ${mp['WA_Link'] !== '#' ? `
-                <a href="${waDirectUrl}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[11px] font-medium transition shadow-sm">
-                  <i class="fa-brands fa-whatsapp text-sm"></i> Chat WA
-                </a>
-              ` : `<span class="text-slate-600">No HP -</span>`}
+            <td class="py-3 px-4 text-center font-semibold text-amber-400">${score}</td>
+            <td class="py-3 px-4 text-right">
+              ${phone 
+                ? `<a href="${waLink}" target="_blank" class="inline-block bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded text-[11px] transition">Chat WA</a>` 
+                : `<span class="text-slate-600 text-[11px]">No HP -</span>`
+              }
             </td>
           </tr>
         `;
       }).join('');
     }
 
-    loadData();
+    function renderDayBadge(status) {
+      const val = String(status || '-').trim().toUpperCase();
+      let colorClass = 'bg-slate-700/50 text-slate-400';
+      if (val === 'H' || val === 'HADIR') colorClass = 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+      else if (val === 'TH' || val === 'ALPHA') colorClass = 'bg-rose-500/20 text-rose-400 border border-rose-500/30';
+      else if (val === 'I' || val === 'S' || val === 'IZIN' || val === 'SAKIT') colorClass = 'bg-amber-500/20 text-amber-400 border border-amber-500/30';
+
+      return `<span class="w-6 h-6 flex items-center justify-center rounded text-[10px] font-medium ${colorClass}">${val.slice(0, 2)}</span>`;
+    }
+
+    // Jalankan saat halaman pertama kali dibuka
+    window.addEventListener('DOMContentLoaded', loadData);
   </script>
 </body>
 </html>
