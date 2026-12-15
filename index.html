@@ -7,113 +7,121 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-<body class="bg-slate-900 text-slate-200 font-sans antialiased">
+<body class="bg-slate-100 text-slate-900 font-sans antialiased">
 
-  <div class="max-w-7xl mx-auto px-4 py-6 space-y-5">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
     
     <!-- Header -->
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-800 pb-4">
+    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
       <div>
-        <h1 class="text-xl font-bold text-white tracking-tight">Dashboard Monitoring OJT</h1>
-        <p class="text-xs text-slate-400">Sumber Data: WIP NEW ex Summary [POJ-HSK] ALL ROLE</p>
+        <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Dashboard Monitoring OJT</h1>
+        <p class="text-xs sm:text-sm text-slate-500">Sumber Data: Report Master • WIP - SSOT [POJ-HSK] ALL ROLE</p>
       </div>
-      <div class="flex items-center gap-2">
-        <button onclick="toggleChartPanel()" id="btnToggleChart" class="bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 text-xs font-medium px-3.5 py-2 rounded-lg transition flex items-center gap-2">
-          <span>📊 Grafik Analisis Tren Kehadiran</span>
-          <span id="chartArrow">▲</span>
+      <div class="flex items-center gap-2 w-full sm:w-auto">
+        <button onclick="toggleChartPanel()" id="btnToggleChart" class="flex-1 sm:flex-initial justify-center bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs sm:text-sm font-medium px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5">
+          <span>📊 Tren Kehadiran</span>
+          <span id="chartArrow" class="text-xs">▲</span>
         </button>
-        <button onclick="loadData()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium px-4 py-2 rounded-lg transition shadow-sm">
-          Refresh Data
+        <button onclick="loadData()" class="flex-1 sm:flex-initial justify-center bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition shadow-sm">
+          Refresh
         </button>
-      </div>
-    </div>
-
-    <!-- Panel Grafik Analisis Tren Kehadiran -->
-    <div id="chartPanel" class="bg-slate-800/90 border border-slate-700 rounded-xl p-4 shadow-md transition-all">
-      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
-        <div>
-          <h2 class="text-sm font-semibold text-white">Tren Kehadiran Harian (Day 1 – Day 5)</h2>
-          <p id="chartSubtitle" class="text-[11px] text-slate-400">Menampilkan persentase & jumlah kehadiran berdasarkan filter aktif</p>
-        </div>
-        <div class="flex items-center gap-4 text-xs">
-          <span class="text-slate-400">Total Kandidat: <strong id="badgeTotal" class="text-white">0</strong></span>
-          <span class="text-slate-400">Rata-rata Hadir: <strong id="badgeAvgRate" class="text-emerald-400">0%</strong></span>
-        </div>
-      </div>
-      <div class="h-56 w-full">
-        <canvas id="attendanceTrendChart"></canvas>
       </div>
     </div>
 
     <!-- Filter & Search Bar -->
-    <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-3">
-      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+    <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
         
         <!-- Search Input -->
         <input 
           type="text" 
           id="searchInput" 
           onkeyup="filterData()" 
-          placeholder="Cari Nama, ID, HUB, HSK..." 
-          class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+          placeholder="Cari Nama, ID, HUB, HSK, Ranger..." 
+          class="bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
         >
 
         <!-- Role Filter -->
-        <select id="roleFilter" onchange="filterData()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+        <select id="roleFilter" onchange="filterData()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
           <option value="">Semua Role</option>
         </select>
 
         <!-- Batch Filter -->
-        <select id="batchFilter" onchange="filterData()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+        <select id="batchFilter" onchange="filterData()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
           <option value="">Semua Batch</option>
         </select>
 
         <!-- HUB Filter -->
-        <select id="hubFilter" onchange="onHubChange()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+        <select id="hubFilter" onchange="onHubChange()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
           <option value="">Semua HUB</option>
         </select>
 
         <!-- HSK Filter -->
-        <select id="hskFilter" onchange="filterData()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+        <select id="hskFilter" onchange="filterData()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
           <option value="">Semua HSK</option>
         </select>
 
         <!-- Ranger Filter -->
-        <select id="rangerFilter" onchange="filterData()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+        <select id="rangerFilter" onchange="filterData()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
           <option value="">Semua Ranger</option>
         </select>
       </div>
 
       <!-- Baris Info Hasil & Tombol Reset -->
       <div class="flex justify-between items-center pt-1">
-        <span id="filterCountLabel" class="text-[11px] text-slate-400">Menampilkan 0 data</span>
+        <span id="filterCountLabel" class="text-xs sm:text-sm text-slate-500">Menampilkan 0 data</span>
         <button 
           onclick="resetFilters()" 
-          class="text-xs text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 px-3 py-1.5 rounded-lg transition"
+          class="text-xs sm:text-sm font-medium text-rose-700 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3.5 py-1.5 rounded-xl transition"
         >
           Reset Filter
         </button>
       </div>
     </div>
 
-    <!-- Table Container -->
-    <div class="bg-slate-800 border border-slate-700 rounded-xl overflow-hidden shadow-lg">
+    <!-- Panel Grafik Analisis Tren Kehadiran -->
+    <div id="chartPanel" class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm transition-all">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">Tren Kehadiran Harian (Day 1 – Day 5)</h2>
+          <p class="text-xs text-slate-500">Persentase & jumlah kehadiran berdasarkan filter aktif</p>
+        </div>
+        <div class="flex items-center gap-4 text-xs sm:text-sm">
+          <span class="text-slate-600">Total MP: <strong id="badgeTotal" class="text-slate-900">0</strong></span>
+          <span class="text-slate-600">Rata-rata Hadir: <strong id="badgeAvgRate" class="text-emerald-700">0%</strong></span>
+        </div>
+      </div>
+      <div class="h-52 sm:h-60 w-full">
+        <canvas id="attendanceTrendChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Tampilan Mobile Card List (< md) -->
+    <div id="mobileCardList" class="grid grid-cols-1 gap-3 md:hidden">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-sm text-slate-500 shadow-sm">
+        Memuat data dari Report Master...
+      </div>
+    </div>
+
+    <!-- Tampilan Desktop Table (>= md) -->
+    <div class="hidden md:block bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
           <thead>
-            <tr class="bg-slate-900/70 border-b border-slate-700 text-[11px] uppercase tracking-wider text-slate-400">
-              <th class="py-3 px-4">Kandidat / Staff ID</th>
-              <th class="py-3 px-4">Role & Batch</th>
-              <th class="py-3 px-4">HUB / HSK</th>
-              <th class="py-3 px-4">Ranger</th>
-              <th class="py-3 px-4 text-center">Absensi (D1 - D5)</th>
-              <th class="py-3 px-4 text-center">Post-Test</th>
-              <th class="py-3 px-4 text-right">Aksi</th>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-600">
+              <th class="py-3.5 px-4">Kandidat / ID</th>
+              <th class="py-3.5 px-4">Role & Batch</th>
+              <th class="py-3.5 px-4">HUB / HSK</th>
+              <th class="py-3.5 px-4">Ranger & WA</th>
+              <th class="py-3.5 px-4 text-center">Absensi (D1–D5)</th>
+              <th class="py-3.5 px-4 text-center">Post-Test Day 1</th>
+              <th class="py-3.5 px-4 text-center">Quiz Day 4</th>
+              <th class="py-3.5 px-4 text-center">O-SAT</th>
             </tr>
           </thead>
-          <tbody id="tableBody" class="divide-y divide-slate-700/60 text-xs">
+          <tbody id="tableBody" class="divide-y divide-slate-200 text-sm">
             <tr>
-              <td colspan="7" class="py-8 text-center text-slate-400">Memuat data dari spreadsheet...</td>
+              <td colspan="8" class="py-8 text-center text-slate-500">Memuat data dari Report Master...</td>
             </tr>
           </tbody>
         </table>
@@ -123,81 +131,56 @@
   </div>
 
   <script>
-    // =========================================================================
-    // GANTI URL INI DENGAN URL WEB APP DEPLOYMENT GOOGLE APPS SCRIPT KAMU
-    // =========================================================================
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxvmY_kYLcx66wtWKc6kMNdFfl4i1bUhqAc1fzsjeSWN9pSKdR0EKnVu-0IS_6JVmw9/exec";
 
     let allData = [];
     let trendChart = null;
 
-    // Helper untuk membaca kolom secara fleksibel meskipun kapitalisasi/spasi header di Sheet sedikit berbeda
-    function pickField(obj, candidates) {
-      for (const key of candidates) {
-        if (obj[key] !== undefined && obj[key] !== null && String(obj[key]).trim() !== "") {
-          return String(obj[key]).trim();
+    function normalizeRow(raw) {
+      function getExact(names) {
+        const keys = Object.keys(raw || {});
+        for (const name of names) {
+          const target = name.trim().toLowerCase();
+          const foundKey = keys.find(k => String(k).trim().toLowerCase() === target);
+          if (foundKey !== undefined && raw[foundKey] !== null && String(raw[foundKey]).trim() !== "") {
+            return String(raw[foundKey]).trim();
+          }
         }
+        return "";
       }
-      // Pencarian case-insensitive sebagai cadangan
-      const objKeys = Object.keys(obj);
-      for (const cand of candidates) {
-        const found = objKeys.find(k => k.toLowerCase().includes(cand.toLowerCase()));
-        if (found && String(obj[found]).trim() !== "") {
-          return String(obj[found]).trim();
-        }
-      }
-      return "";
-    }
 
-    // Normalisasi 1 baris mentah dari Sheet menjadi struktur seragam
-function normalizeRow(raw) {
-  // Baca field secara eksak (case-insensitive) agar tidak tertukar antar kolom
-  function getExact(names) {
-    const keys = Object.keys(raw || {});
-    for (const name of names) {
-      const target = name.trim().toLowerCase();
-      const foundKey = keys.find(k => String(k).trim().toLowerCase() === target);
-      if (foundKey !== undefined && raw[foundKey] !== null && String(raw[foundKey]).trim() !== "") {
-        return String(raw[foundKey]).trim();
-      }
+      return {
+        nama: getExact(['Nama Lengkap', 'Nama', 'Kandidat']),
+        hsk: getExact(['HSK']),
+        batch: getExact(['Batch']),
+        role: getExact(['Role', 'Group Role']),
+        phone: getExact(['Nomor HP', 'No HP', 'WA', 'Phone', 'WhatsApp']),
+        hub: getExact(['HUB', 'Hub']),
+        ranger: getExact(['Ranger']),
+        staffId: getExact(['Staff ID', 'PN_Checker', 'NIK']),
+        d1: getExact(['Day 1', 'POJ Day 1']),
+        d2: getExact(['Day 2', 'HSK Day 1']),
+        d3: getExact(['Day 3', 'HSK Day 2']),
+        d4: getExact(['Day 4', 'HSK Day 3']),
+        d5: getExact(['Day 5', 'HSK Day 4']),
+        postTestDay1: getExact(['Post-Test Day 1', 'Post Test Day 1', 'Post Test', 'Post-Test']),
+        quizDay4: getExact(['Quiz Day 4', 'Quiz Refresher Day 4', 'Quiz']),
+        osat: getExact(['Average O-SAT', 'O-SAT', 'OSAT', 'O-SAT D5', 'O-SAT D4'])
+      };
     }
-    return "";
-  }
-
-  return {
-    nama: getExact(['Nama Lengkap', 'Nama', 'Kandidat']),
-    hsk: getExact(['HSK']),
-    batch: getExact(['Batch']),
-    role: getExact(['Role', 'Group Role']),
-    phone: getExact(['Nomor HP', 'No HP', 'WA', 'Phone', 'WhatsApp']),
-    hub: getExact(['HUB', 'Hub']),
-    ranger: getExact(['Ranger']),
-    staffId: getExact(['Staff ID', 'PN_Checker', 'NIK']),
-    d1: getExact(['Day 1', 'POJ Day 1']),
-    d2: getExact(['Day 2', 'HSK Day 1']),
-    d3: getExact(['Day 3', 'HSK Day 2']),
-    d4: getExact(['Day 4', 'HSK Day 3']),
-    d5: getExact(['Day 5', 'HSK Day 4']),
-    postTest: getExact(['Post-Test Day 1', 'Post Test', 'Post-Test', 'Nilai Post Test'])
-  };
-}
 
     async function loadData() {
       const tbody = document.getElementById("tableBody");
-      tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Memuat data dari spreadsheet...</td></tr>`;
-
-      if (GAS_WEB_APP_URL.includes("GANTI_DENGAN_DEPLOYMENT_ID")) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-amber-400">⚠️ URL Web App GAS belum diisi di baris 149 file index.html.</td></tr>`;
-        return;
-      }
+      const mobileList = document.getElementById("mobileCardList");
+      const loadingHtml = `<div class="py-8 text-center text-sm text-slate-500">Memuat data dari Report Master...</div>`;
+      mobileList.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-sm text-slate-500 shadow-sm">Memuat data dari Report Master...</div>`;
+      tbody.innerHTML = `<tr><td colspan="8">${loadingHtml}</td></tr>`;
 
       try {
-        const response = await fetch(`${GAS_WEB_APP_URL}?action=wip_summary`);
+        const response = await fetch(`${GAS_WEB_APP_URL}?action=report_master`);
         const json = await response.json();
 
-        if (json.error) {
-          throw new Error(json.error);
-        }
+        if (json.error) throw new Error(json.error);
 
         const rawRows = Array.isArray(json) ? json : (json.data || []);
         allData = rawRows
@@ -207,7 +190,9 @@ function normalizeRow(raw) {
         populateDropdowns(allData);
         filterData();
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-rose-400">Gagal mengambil data: ${err.message}</td></tr>`;
+        const errHtml = `<div class="py-8 text-center text-sm text-rose-600 font-medium">Gagal mengambil data: ${err.message}</div>`;
+        mobileList.innerHTML = `<div class="bg-white border border-rose-200 rounded-2xl p-6">${errHtml}</div>`;
+        tbody.innerHTML = `<tr><td colspan="8">${errHtml}</td></tr>`;
       }
     }
 
@@ -299,7 +284,7 @@ function normalizeRow(raw) {
 
       document.getElementById("filterCountLabel").textContent = `Menampilkan ${filtered.length} dari ${allData.length} data`;
       updateTrendChart(filtered);
-      renderTable(filtered);
+      renderData(filtered);
     }
 
     function isPresent(status) {
@@ -312,11 +297,9 @@ function normalizeRow(raw) {
       return v === 'TH' || v === 'TIDAK HADIR' || v === 'ALPHA' || v === '0' || v === 'I' || v === 'S' || v === 'IZIN' || v === 'SAKIT';
     }
 
-    // Grafik Analisis Tren Kehadiran Day 1 - Day 5
     function updateTrendChart(data) {
       const days = ['d1', 'd2', 'd3', 'd4', 'd5'];
       const labels = ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5'];
-      
       const hadirCounts = [0, 0, 0, 0, 0];
       const tidakHadirCounts = [0, 0, 0, 0, 0];
       const percentages = [0, 0, 0, 0, 0];
@@ -358,8 +341,8 @@ function normalizeRow(raw) {
               type: 'line',
               label: 'Persentase Hadir (%)',
               data: percentages,
-              borderColor: '#34d399',
-              backgroundColor: '#34d399',
+              borderColor: '#059669',
+              backgroundColor: '#059669',
               borderWidth: 2.5,
               tension: 0.3,
               yAxisID: 'y1',
@@ -370,7 +353,7 @@ function normalizeRow(raw) {
               label: 'Hadir (Orang)',
               data: hadirCounts,
               backgroundColor: 'rgba(16, 185, 129, 0.35)',
-              borderColor: 'rgba(16, 185, 129, 0.8)',
+              borderColor: 'rgba(5, 150, 105, 0.9)',
               borderWidth: 1,
               borderRadius: 4,
               yAxisID: 'y'
@@ -379,8 +362,8 @@ function normalizeRow(raw) {
               type: 'bar',
               label: 'Tidak Hadir (Orang)',
               data: tidakHadirCounts,
-              backgroundColor: 'rgba(244, 63, 94, 0.35)',
-              borderColor: 'rgba(244, 63, 94, 0.8)',
+              backgroundColor: 'rgba(225, 29, 72, 0.28)',
+              borderColor: 'rgba(225, 29, 72, 0.85)',
               borderWidth: 1,
               borderRadius: 4,
               yAxisID: 'y'
@@ -392,31 +375,27 @@ function normalizeRow(raw) {
           maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
           plugins: {
-            legend: {
-              labels: { color: '#cbd5e1', font: { size: 11 } }
-            }
+            legend: { labels: { color: '#334155', font: { size: 12 } } }
           },
           scales: {
             x: {
-              ticks: { color: '#94a3b8', font: { size: 11 } },
-              grid: { color: 'rgba(51, 65, 85, 0.4)' }
+              ticks: { color: '#475569', font: { size: 12 } },
+              grid: { color: 'rgba(203, 213, 225, 0.5)' }
             },
             y: {
               type: 'linear',
               position: 'left',
               beginAtZero: true,
-              ticks: { color: '#94a3b8', font: { size: 11 } },
-              grid: { color: 'rgba(51, 65, 85, 0.4)' },
-              title: { display: true, text: 'Jumlah MP', color: '#64748b', font: { size: 10 } }
+              ticks: { color: '#475569', font: { size: 12 } },
+              grid: { color: 'rgba(203, 213, 225, 0.5)' }
             },
             y1: {
               type: 'linear',
               position: 'right',
               min: 0,
               max: 100,
-              ticks: { color: '#34d399', font: { size: 11 }, callback: v => v + '%' },
-              grid: { drawOnChartArea: false },
-              title: { display: true, text: '% Kehadiran', color: '#34d399', font: { size: 10 } }
+              ticks: { color: '#059669', font: { size: 12 }, callback: v => v + '%' },
+              grid: { drawOnChartArea: false }
             }
           }
         }
@@ -430,35 +409,119 @@ function normalizeRow(raw) {
       arrow.textContent = panel.classList.contains("hidden") ? "▼" : "▲";
     }
 
-    function renderTable(data) {
+    function buildWaLink(mp) {
+      let phone = (mp.phone || '').replace(/[^0-9]/g, '');
+      if (phone.startsWith('0')) phone = '62' + phone.slice(1);
+      if (!phone) return null;
+      const waText = encodeURIComponent(`Halo ${mp.nama}, mengingatkan untuk jadwal OJT/HSK hari ini. Mohon konfirmasi kehadirannya ya.`);
+      return `https://wa.me/${phone}?text=${waText}`;
+    }
+
+    function renderData(data) {
       const tbody = document.getElementById("tableBody");
+      const mobileList = document.getElementById("mobileCardList");
+
       if (data.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Tidak ada data yang cocok dengan filter.</td></tr>`;
+        const emptyMsg = `<div class="py-8 text-center text-sm text-slate-500">Tidak ada data yang cocok dengan filter.</div>`;
+        mobileList.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-6">${emptyMsg}</div>`;
+        tbody.innerHTML = `<tr><td colspan="8">${emptyMsg}</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = data.map(mp => {
-        let phone = mp.phone.replace(/[^0-9]/g, '');
-        if (phone.startsWith('0')) phone = '62' + phone.slice(1);
-        
-        const waText = encodeURIComponent(`Halo ${mp.nama}, mengingatkan untuk jadwal OJT hari ini. Mohon konfirmasi kehadirannya ya.`);
-        const waLink = phone ? `https://wa.me/${phone}?text=${waText}` : '#';
+      // Render Mobile Cards
+      mobileList.innerHTML = data.map(mp => {
+        const waLink = buildWaLink(mp);
+        const batchLabel = mp.batch ? (mp.batch.toLowerCase().startsWith('batch') ? mp.batch : 'Batch ' + mp.batch) : '-';
 
         return `
-          <tr class="hover:bg-slate-700/30 transition">
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+            <!-- Baris 1: Nama, ID, Role & Batch -->
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-base font-bold text-slate-900 leading-snug">${mp.nama || '-'}</div>
+                <div class="text-xs text-slate-500 mt-0.5">ID: <span class="font-medium text-slate-700">${mp.staffId || '-'}</span></div>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="inline-block bg-slate-100 text-slate-800 border border-slate-200 px-2.5 py-1 rounded-lg text-xs font-semibold">${mp.role || '-'}</span>
+                <div class="text-xs text-slate-500 mt-1 font-medium">${batchLabel}</div>
+              </div>
+            </div>
+
+            <!-- Baris 2: Ranger berdampingan langsung dengan tombol WA -->
+            <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2">
+              <div class="text-sm text-slate-700 truncate">
+                <span class="text-slate-500">Ranger:</span>
+                <strong class="text-slate-900 ml-1">${mp.ranger || '-'}</strong>
+              </div>
+              ${waLink
+                ? `<a href="${waLink}" target="_blank" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition shadow-sm">Chat WA</a>`
+                : `<span class="shrink-0 text-xs text-slate-400 bg-slate-100 px-2.5 py-1 rounded-lg">No HP -</span>`
+              }
+            </div>
+
+            <!-- Baris 3: HUB / HSK & Absensi D1 - D5 -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs sm:text-sm">
+                <span class="font-bold text-slate-800">${mp.hub || '-'}</span>
+                <span class="text-slate-400 mx-1">/</span>
+                <span class="font-semibold text-emerald-700">${mp.hsk || '-'}</span>
+              </div>
+              <div class="flex items-center gap-1">
+                ${renderDayBadge(mp.d1)}
+                ${renderDayBadge(mp.d2)}
+                ${renderDayBadge(mp.d3)}
+                ${renderDayBadge(mp.d4)}
+                ${renderDayBadge(mp.d5)}
+              </div>
+            </div>
+
+            <!-- Baris 4: Post-Test Day 1, Quiz Day 4, O-SAT -->
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-center">
+              <div class="bg-slate-50 rounded-xl py-2 px-1">
+                <div class="text-[11px] font-medium text-slate-500">Post-Test Day 1</div>
+                <div class="text-sm font-bold text-slate-900 mt-0.5">${mp.postTestDay1 || '-'}</div>
+              </div>
+              <div class="bg-slate-50 rounded-xl py-2 px-1">
+                <div class="text-[11px] font-medium text-slate-500">Quiz Day 4</div>
+                <div class="text-sm font-bold text-slate-900 mt-0.5">${mp.quizDay4 || '-'}</div>
+              </div>
+              <div class="bg-amber-50/70 border border-amber-200/70 rounded-xl py-2 px-1">
+                <div class="text-[11px] font-medium text-amber-800">O-SAT</div>
+                <div class="text-sm font-bold text-amber-900 mt-0.5">${mp.osat || '-'}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Render Desktop Table
+      tbody.innerHTML = data.map(mp => {
+        const waLink = buildWaLink(mp);
+        const batchLabel = mp.batch ? (mp.batch.toLowerCase().startsWith('batch') ? mp.batch : 'Batch ' + mp.batch) : '-';
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
             <td class="py-3 px-4">
-              <div class="font-medium text-white">${mp.nama || '-'}</div>
-              <div class="text-[11px] text-slate-400">${mp.staffId || '-'}</div>
+              <div class="font-semibold text-slate-900">${mp.nama || '-'}</div>
+              <div class="text-xs text-slate-500">${mp.staffId || '-'}</div>
             </td>
             <td class="py-3 px-4">
-              <span class="inline-block bg-slate-700 text-slate-200 px-2 py-0.5 rounded text-[11px]">${mp.role || '-'}</span>
-              <div class="text-[11px] text-slate-400 mt-1">${mp.batch ? (mp.batch.toLowerCase().startsWith('batch') ? mp.batch : 'Batch ' + mp.batch) : '-'}</div>
+              <span class="inline-block bg-slate-100 text-slate-800 border border-slate-200 px-2.5 py-0.5 rounded-md text-xs font-medium">${mp.role || '-'}</span>
+              <div class="text-xs text-slate-500 mt-1">${batchLabel}</div>
             </td>
             <td class="py-3 px-4">
-              <div class="text-slate-200 font-medium">${mp.hub || '-'}</div>
-              <div class="text-[11px] text-emerald-400">${mp.hsk || '-'}</div>
+              <div class="font-semibold text-slate-800">${mp.hub || '-'}</div>
+              <div class="text-xs font-semibold text-emerald-700">${mp.hsk || '-'}</div>
             </td>
-            <td class="py-3 px-4 text-slate-300">${mp.ranger || '-'}</td>
+            <td class="py-3 px-4">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-medium text-slate-800">${mp.ranger || '-'}</span>
+                ${waLink
+                  ? `<a href="${waLink}" target="_blank" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-2.5 py-1 rounded-lg transition">Chat WA</a>`
+                  : `<span class="shrink-0 text-xs text-slate-400">No HP -</span>`
+                }
+              </div>
+            </td>
             <td class="py-3 px-4">
               <div class="flex items-center justify-center gap-1">
                 ${renderDayBadge(mp.d1)}
@@ -468,13 +531,9 @@ function normalizeRow(raw) {
                 ${renderDayBadge(mp.d5)}
               </div>
             </td>
-            <td class="py-3 px-4 text-center font-semibold text-amber-400">${mp.postTest || '-'}</td>
-            <td class="py-3 px-4 text-right">
-              ${phone 
-                ? `<a href="${waLink}" target="_blank" class="inline-block bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded text-[11px] transition">Chat WA</a>` 
-                : `<span class="text-slate-600 text-[11px]">No HP -</span>`
-              }
-            </td>
+            <td class="py-3 px-4 text-center font-bold text-slate-900">${mp.postTestDay1 || '-'}</td>
+            <td class="py-3 px-4 text-center font-bold text-slate-900">${mp.quizDay4 || '-'}</td>
+            <td class="py-3 px-4 text-center font-bold text-amber-700">${mp.osat || '-'}</td>
           </tr>
         `;
       }).join('');
@@ -482,15 +541,21 @@ function normalizeRow(raw) {
 
     function renderDayBadge(status) {
       const val = String(status || '-').trim().toUpperCase();
-      let colorClass = 'bg-slate-700/50 text-slate-400';
-      if (isPresent(val)) colorClass = 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
-      else if (val === 'TH' || val === 'TIDAK HADIR' || val === 'ALPHA' || val === '0') colorClass = 'bg-rose-500/20 text-rose-400 border border-rose-500/30';
-      else if (val === 'I' || val === 'S' || val === 'IZIN' || val === 'SAKIT') colorClass = 'bg-amber-500/20 text-amber-400 border border-amber-500/30';
+      let colorClass = 'bg-slate-100 text-slate-500 border border-slate-200';
+      if (isPresent(val)) colorClass = 'bg-emerald-100 text-emerald-800 border border-emerald-300';
+      else if (isAbsent(val)) colorClass = 'bg-rose-100 text-rose-800 border border-rose-300';
 
-      return `<span title="${val}" class="w-6 h-6 flex items-center justify-center rounded text-[10px] font-medium ${colorClass}">${val.slice(0, 2)}</span>`;
+      const shortText = val === 'HADIR' ? 'HA' : (val === 'TIDAK HADIR' ? 'TI' : val.slice(0, 2));
+      return `<span title="${val}" class="w-7 h-7 flex items-center justify-center rounded-lg text-xs font-bold ${colorClass}">${shortText}</span>`;
     }
 
     window.addEventListener('DOMContentLoaded', loadData);
   </script>
 </body>
 </html>
+```[cite: 1.3]
+
+<ElicitationsGroup message="Mau poles detail apa lagi buat pemakaian Ranger di lapangan?">
+  <Elicitation label="Tambah filter status absensi (HA / TI)" query="Tambahkan filter status kehadiran (Hadir / Tidak Hadir) dan filter berdasarkan hari OJT (Day 1 - Day 5) agar Ranger mudah mencari MP yang absen di hari tertentu."/>
+  <Elicitation label="Sesuaikan pesan WA otomatis" query="Sesuaikan isi pesan WhatsApp otomatis agar mencantumkan nama Ranger, HUB/HSK, dan hari OJT terakhir yang Tidak Hadir."/>
+</ElicitationsGroup>
