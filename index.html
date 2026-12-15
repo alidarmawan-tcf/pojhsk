@@ -3,37 +3,45 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Monitoring OJT & Training</title>
+  <title>Monitoring OJT & Training | POJ-HSK</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body class="bg-slate-900 text-slate-200 font-sans antialiased">
 
-  <div class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+  <div class="max-w-7xl mx-auto px-4 py-6 space-y-5">
     
     <!-- Header -->
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-800 pb-4">
       <div>
         <h1 class="text-xl font-bold text-white tracking-tight">Dashboard Monitoring OJT</h1>
-        <p class="text-xs text-slate-400">WIP - SSOT [POJ-HSK] ALL ROLE</p>
+        <p class="text-xs text-slate-400">Sumber Data: WIP NEW ex Summary [POJ-HSK] ALL ROLE</p>
       </div>
-      <button onclick="loadData()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium px-4 py-2 rounded-lg transition shadow-sm flex items-center gap-2">
-        <span>Refresh Data</span>
-      </button>
+      <div class="flex items-center gap-2">
+        <button onclick="toggleChartPanel()" id="btnToggleChart" class="bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 text-xs font-medium px-3.5 py-2 rounded-lg transition flex items-center gap-2">
+          <span>📊 Grafik Analisis Tren Kehadiran</span>
+          <span id="chartArrow">▲</span>
+        </button>
+        <button onclick="loadData()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium px-4 py-2 rounded-lg transition shadow-sm">
+          Refresh Data
+        </button>
+      </div>
     </div>
 
-    <!-- Kartu Ringkasan Statistik -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-4">
-        <p class="text-xs text-slate-400">Total Man Power (Terfilter)</p>
-        <p id="statTotalMp" class="text-2xl font-bold text-white mt-1">0</p>
+    <!-- Panel Grafik Analisis Tren Kehadiran -->
+    <div id="chartPanel" class="bg-slate-800/90 border border-slate-700 rounded-xl p-4 shadow-md transition-all">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
+        <div>
+          <h2 class="text-sm font-semibold text-white">Tren Kehadiran Harian (Day 1 – Day 5)</h2>
+          <p id="chartSubtitle" class="text-[11px] text-slate-400">Menampilkan persentase & jumlah kehadiran berdasarkan filter aktif</p>
+        </div>
+        <div class="flex items-center gap-4 text-xs">
+          <span class="text-slate-400">Total Kandidat: <strong id="badgeTotal" class="text-white">0</strong></span>
+          <span class="text-slate-400">Rata-rata Hadir: <strong id="badgeAvgRate" class="text-emerald-400">0%</strong></span>
+        </div>
       </div>
-      <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-4">
-        <p class="text-xs text-slate-400">Tingkat Kehadiran (Day 1–5)</p>
-        <p id="statAttendance" class="text-2xl font-bold text-emerald-400 mt-1">0%</p>
-      </div>
-      <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-4">
-        <p class="text-xs text-slate-400">Rata-rata Nilai Post-Test</p>
-        <p id="statAvgScore" class="text-2xl font-bold text-amber-400 mt-1">0</p>
+      <div class="h-56 w-full">
+        <canvas id="attendanceTrendChart"></canvas>
       </div>
     </div>
 
@@ -60,7 +68,7 @@
           <option value="">Semua Batch</option>
         </select>
 
-        <!-- HUB Filter (Trigger update opsi HSK saat berubah) -->
+        <!-- HUB Filter -->
         <select id="hubFilter" onchange="onHubChange()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
           <option value="">Semua HUB</option>
         </select>
@@ -105,7 +113,7 @@
           </thead>
           <tbody id="tableBody" class="divide-y divide-slate-700/60 text-xs">
             <tr>
-              <td colspan="7" class="py-8 text-center text-slate-400">Memuat data...</td>
+              <td colspan="7" class="py-8 text-center text-slate-400">Memuat data dari spreadsheet...</td>
             </tr>
           </tbody>
         </table>
@@ -115,33 +123,81 @@
   </div>
 
   <script>
-    let allData = [];
+    // =========================================================================
+    // GANTI URL INI DENGAN URL WEB APP DEPLOYMENT GOOGLE APPS SCRIPT KAMU
+    // =========================================================================
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/GANTI_DENGAN_DEPLOYMENT_ID_KAMU/exec";
 
-    // Ambil data dari Google Apps Script
-    function loadData() {
-      document.getElementById("tableBody").innerHTML = `
-        <tr><td colspan="7" class="py-8 text-center text-slate-400">Memuat data dari spreadsheet...</td></tr>
-      `;
-      
-      if (typeof google !== 'undefined' && google.script) {
-        google.script.run
-          .withSuccessHandler(onDataLoaded)
-          .withFailureHandler(err => {
-            document.getElementById("tableBody").innerHTML = `
-              <tr><td colspan="7" class="py-8 text-center text-rose-400">Gagal memuat data: ${err.message}</td></tr>
-            `;
-          })
-          .getData(); // Pastikan nama fungsi di Code.gs sesuai (misal: getData)
+    let allData = [];
+    let trendChart = null;
+
+    // Helper untuk membaca kolom secara fleksibel meskipun kapitalisasi/spasi header di Sheet sedikit berbeda
+    function pickField(obj, candidates) {
+      for (const key of candidates) {
+        if (obj[key] !== undefined && obj[key] !== null && String(obj[key]).trim() !== "") {
+          return String(obj[key]).trim();
+        }
+      }
+      // Pencarian case-insensitive sebagai cadangan
+      const objKeys = Object.keys(obj);
+      for (const cand of candidates) {
+        const found = objKeys.find(k => k.toLowerCase().includes(cand.toLowerCase()));
+        if (found && String(obj[found]).trim() !== "") {
+          return String(obj[found]).trim();
+        }
+      }
+      return "";
+    }
+
+    // Normalisasi 1 baris mentah dari Sheet menjadi struktur seragam
+    function normalizeRow(raw) {
+      return {
+        nama: pickField(raw, ['Nama Lengkap', 'Nama', 'Full Name', 'Kandidat']),
+        staffId: pickField(raw, ['Staff ID', 'ID', 'NIK', 'Driver ID']),
+        role: pickField(raw, ['Role', 'Group Role', 'Posisi']),
+        batch: pickField(raw, ['Batch']),
+        hub: pickField(raw, ['HUB', 'Hub', 'Homebase']),
+        hsk: pickField(raw, ['HSK', 'Lokasi HSK', 'Area HSK']),
+        ranger: pickField(raw, ['Ranger', 'PIC', 'Trainer', 'PN_Checker']),
+        phone: pickField(raw, ['No HP', 'Phone', 'No WA', 'WhatsApp', 'No Telp']),
+        d1: pickField(raw, ['Day 1', 'POJ Day 1', 'D1']),
+        d2: pickField(raw, ['Day 2', 'HSK Day 1', 'D2']),
+        d3: pickField(raw, ['Day 3', 'HSK Day 2', 'D3']),
+        d4: pickField(raw, ['Day 4', 'HSK Day 3', 'D4']),
+        d5: pickField(raw, ['Day 5', 'HSK Day 4', 'D5']),
+        postTest: pickField(raw, ['Post Test', 'Post-Test', 'Nilai Post Test', 'Score'])
+      };
+    }
+
+    async function loadData() {
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Memuat data dari spreadsheet...</td></tr>`;
+
+      if (GAS_WEB_APP_URL.includes("GANTI_DENGAN_DEPLOYMENT_ID")) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-amber-400">⚠️ URL Web App GAS belum diisi di baris 149 file index.html.</td></tr>`;
+        return;
+      }
+
+      try {
+        const response = await fetch(`${GAS_WEB_APP_URL}?action=wip_summary`);
+        const json = await response.json();
+
+        if (json.error) {
+          throw new Error(json.error);
+        }
+
+        const rawRows = Array.isArray(json) ? json : (json.data || []);
+        allData = rawRows
+          .map(normalizeRow)
+          .filter(item => item.nama !== "" || item.staffId !== "");
+
+        populateDropdowns(allData);
+        filterData();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-rose-400">Gagal mengambil data: ${err.message}</td></tr>`;
       }
     }
 
-    function onDataLoaded(data) {
-      allData = data || [];
-      populateDropdowns(allData);
-      filterData();
-    }
-
-    // Isi seluruh opsi dropdown awal
     function populateDropdowns(data) {
       const roles = new Set();
       const batches = new Set();
@@ -150,28 +206,27 @@
       const rangers = new Set();
 
       data.forEach(item => {
-        if (item['Role']) roles.add(item['Role']);
-        if (item['Batch'] !== undefined && item['Batch'] !== "") batches.add(item['Batch']);
-        if (item['HUB']) hubs.add(item['HUB']);
-        if (item['HSK']) hsks.add(item['HSK']);
-        if (item['Ranger']) rangers.add(item['Ranger']);
+        if (item.role) roles.add(item.role);
+        if (item.batch) batches.add(item.batch);
+        if (item.hub) hubs.add(item.hub);
+        if (item.hsk) hsks.add(item.hsk);
+        if (item.ranger) rangers.add(item.ranger);
       });
 
       fillSelect('roleFilter', Array.from(roles).sort(), 'Semua Role');
-      fillSelect('batchFilter', Array.from(batches).sort((a, b) => a - b), 'Semua Batch', 'Batch ');
+      fillSelect('batchFilter', Array.from(batches).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })), 'Semua Batch', 'Batch ');
       fillSelect('hubFilter', Array.from(hubs).sort(), 'Semua HUB');
       fillSelect('hskFilter', Array.from(hsks).sort(), 'Semua HSK');
       fillSelect('rangerFilter', Array.from(rangers).sort(), 'Semua Ranger');
     }
 
-    // Dependent Dropdown: Saat HUB dipilih, opsi HSK otomatis menyesuaikan
     function onHubChange() {
       const selectedHub = document.getElementById("hubFilter").value;
       const hsks = new Set();
 
       allData.forEach(item => {
-        if (selectedHub === "" || item['HUB'] === selectedHub) {
-          if (item['HSK']) hsks.add(item['HSK']);
+        if (selectedHub === "" || item.hub === selectedHub) {
+          if (item.hsk) hsks.add(item.hsk);
         }
       });
 
@@ -185,28 +240,25 @@
       items.forEach(val => {
         const option = document.createElement('option');
         option.value = val;
-        option.textContent = prefix + val;
+        option.textContent = val.toLowerCase().startsWith('batch') ? val : (prefix + val);
         select.appendChild(option);
       });
     }
 
-    // Reset semua filter ke kondisi awal
     function resetFilters() {
       document.getElementById("searchInput").value = "";
       document.getElementById("roleFilter").value = "";
       document.getElementById("batchFilter").value = "";
       document.getElementById("hubFilter").value = "";
       
-      // Kembalikan semua opsi HSK seperti awal
       const allHsks = new Set();
-      allData.forEach(item => { if (item['HSK']) allHsks.add(item['HSK']); });
+      allData.forEach(item => { if (item.hsk) allHsks.add(item.hsk); });
       fillSelect('hskFilter', Array.from(allHsks).sort(), 'Semua HSK');
 
       document.getElementById("rangerFilter").value = "";
       filterData();
     }
 
-    // Logika utama filtering
     function filterData() {
       const search = document.getElementById("searchInput").value.toLowerCase().trim();
       const role = document.getElementById("roleFilter").value;
@@ -217,115 +269,193 @@
 
       const filtered = allData.filter(mp => {
         const matchSearch = search === "" ||
-          String(mp['Nama Lengkap'] || '').toLowerCase().includes(search) ||
-          String(mp['Staff ID'] || '').toLowerCase().includes(search) ||
-          String(mp['PN_Checker'] || '').toLowerCase().includes(search) ||
-          String(mp['HUB'] || '').toLowerCase().includes(search) ||
-          String(mp['HSK'] || '').toLowerCase().includes(search);
+          mp.nama.toLowerCase().includes(search) ||
+          mp.staffId.toLowerCase().includes(search) ||
+          mp.hub.toLowerCase().includes(search) ||
+          mp.hsk.toLowerCase().includes(search) ||
+          mp.ranger.toLowerCase().includes(search);
 
-        const matchRole = role === "" || mp['Role'] === role;
-        const matchBatch = batch === "" || String(mp['Batch'] ?? '') === batch;
-        const matchHub = hub === "" || mp['HUB'] === hub;
-        const matchHsk = hsk === "" || mp['HSK'] === hsk;
-        const matchRanger = ranger === "" || mp['Ranger'] === ranger;
+        const matchRole = role === "" || mp.role === role;
+        const matchBatch = batch === "" || mp.batch === batch;
+        const matchHub = hub === "" || mp.hub === hub;
+        const matchHsk = hsk === "" || mp.hsk === hsk;
+        const matchRanger = ranger === "" || mp.ranger === ranger;
 
         return matchSearch && matchRole && matchBatch && matchHub && matchHsk && matchRanger;
       });
 
-      updateSummaryCards(filtered);
+      document.getElementById("filterCountLabel").textContent = `Menampilkan ${filtered.length} dari ${allData.length} data`;
+      updateTrendChart(filtered);
       renderTable(filtered);
     }
 
-    // Hitung statistik otomatis berdasarkan data terfilter
-    function updateSummaryCards(data) {
-      document.getElementById("statTotalMp").textContent = data.length;
-      document.getElementById("filterCountLabel").textContent = `Menampilkan ${data.length} dari ${allData.length} data`;
+    function isPresent(status) {
+      const v = String(status || '').trim().toUpperCase();
+      return v === 'H' || v === 'HADIR' || v === '1' || v === 'TRUE' || v === 'V' || v === '✓';
+    }
 
-      let totalHadir = 0;
-      let totalSesiAbsen = 0;
-      let totalScore = 0;
-      let countScore = 0;
+    function isAbsent(status) {
+      const v = String(status || '').trim().toUpperCase();
+      return v === 'TH' || v === 'TIDAK HADIR' || v === 'ALPHA' || v === '0' || v === 'I' || v === 'S' || v === 'IZIN' || v === 'SAKIT';
+    }
 
-      const dayKeys = ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5'];
+    // Grafik Analisis Tren Kehadiran Day 1 - Day 5
+    function updateTrendChart(data) {
+      const days = ['d1', 'd2', 'd3', 'd4', 'd5'];
+      const labels = ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5'];
+      
+      const hadirCounts = [0, 0, 0, 0, 0];
+      const tidakHadirCounts = [0, 0, 0, 0, 0];
+      const percentages = [0, 0, 0, 0, 0];
 
-      data.forEach(mp => {
-        // Hitung rasio kehadiran (menganggap 'H' atau 'Hadir' sebagai hadir)
-        dayKeys.forEach(day => {
-          const val = String(mp[day] || '').trim().toUpperCase();
-          if (val !== '' && val !== '-') {
-            totalSesiAbsen++;
-            if (val === 'H' || val === 'HADIR') totalHadir++;
-          }
+      let sumPct = 0;
+      let activeDays = 0;
+
+      days.forEach((key, idx) => {
+        let hadir = 0;
+        let th = 0;
+        data.forEach(mp => {
+          if (isPresent(mp[key])) hadir++;
+          else if (isAbsent(mp[key])) th++;
         });
+        hadirCounts[idx] = hadir;
+        tidakHadirCounts[idx] = th;
 
-        // Hitung rata-rata Post-Test (sesuaikan nama key jika berbeda di sheet)
-        const rawScore = parseFloat(mp['Post Test'] ?? mp['Post-Test'] ?? mp['Score']);
-        if (!isNaN(rawScore)) {
-          totalScore += rawScore;
-          countScore++;
+        const totalEvaluated = hadir + th;
+        const pct = totalEvaluated > 0 ? Math.round((hadir / totalEvaluated) * 100) : 0;
+        percentages[idx] = pct;
+
+        if (totalEvaluated > 0) {
+          sumPct += pct;
+          activeDays++;
         }
       });
 
-      const attendanceRate = totalSesiAbsen > 0 ? Math.round((totalHadir / totalSesiAbsen) * 100) : 0;
-      const avgScore = countScore > 0 ? (totalScore / countScore).toFixed(1) : 0;
+      document.getElementById("badgeTotal").textContent = data.length;
+      document.getElementById("badgeAvgRate").textContent = activeDays > 0 ? `${Math.round(sumPct / activeDays)}%` : '0%';
 
-      document.getElementById("statAttendance").textContent = `${attendanceRate}%`;
-      document.getElementById("statAvgScore").textContent = avgScore;
+      const ctx = document.getElementById('attendanceTrendChart').getContext('2d');
+      if (trendChart) trendChart.destroy();
+
+      trendChart = new Chart(ctx, {
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              type: 'line',
+              label: 'Persentase Hadir (%)',
+              data: percentages,
+              borderColor: '#34d399',
+              backgroundColor: '#34d399',
+              borderWidth: 2.5,
+              tension: 0.3,
+              yAxisID: 'y1',
+              pointRadius: 4
+            },
+            {
+              type: 'bar',
+              label: 'Hadir (Orang)',
+              data: hadirCounts,
+              backgroundColor: 'rgba(16, 185, 129, 0.35)',
+              borderColor: 'rgba(16, 185, 129, 0.8)',
+              borderWidth: 1,
+              borderRadius: 4,
+              yAxisID: 'y'
+            },
+            {
+              type: 'bar',
+              label: 'Tidak Hadir (Orang)',
+              data: tidakHadirCounts,
+              backgroundColor: 'rgba(244, 63, 94, 0.35)',
+              borderColor: 'rgba(244, 63, 94, 0.8)',
+              borderWidth: 1,
+              borderRadius: 4,
+              yAxisID: 'y'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              labels: { color: '#cbd5e1', font: { size: 11 } }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: '#94a3b8', font: { size: 11 } },
+              grid: { color: 'rgba(51, 65, 85, 0.4)' }
+            },
+            y: {
+              type: 'linear',
+              position: 'left',
+              beginAtZero: true,
+              ticks: { color: '#94a3b8', font: { size: 11 } },
+              grid: { color: 'rgba(51, 65, 85, 0.4)' },
+              title: { display: true, text: 'Jumlah MP', color: '#64748b', font: { size: 10 } }
+            },
+            y1: {
+              type: 'linear',
+              position: 'right',
+              min: 0,
+              max: 100,
+              ticks: { color: '#34d399', font: { size: 11 }, callback: v => v + '%' },
+              grid: { drawOnChartArea: false },
+              title: { display: true, text: '% Kehadiran', color: '#34d399', font: { size: 10 } }
+            }
+          }
+        }
+      });
     }
 
-    // Render baris tabel
+    function toggleChartPanel() {
+      const panel = document.getElementById("chartPanel");
+      const arrow = document.getElementById("chartArrow");
+      panel.classList.toggle("hidden");
+      arrow.textContent = panel.classList.contains("hidden") ? "▼" : "▲";
+    }
+
     function renderTable(data) {
       const tbody = document.getElementById("tableBody");
-      
       if (data.length === 0) {
-        tbody.innerHTML = `
-          <tr><td colspan="7" class="py-8 text-center text-slate-400">Tidak ada data yang cocok dengan filter.</td></tr>
-        `;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Tidak ada data yang cocok dengan filter.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = data.map(mp => {
-        const nama = mp['Nama Lengkap'] || '-';
-        const staffId = mp['Staff ID'] || '-';
-        const role = mp['Role'] || '-';
-        const batch = mp['Batch'] ? `Batch ${mp['Batch']}` : '-';
-        const hub = mp['HUB'] || '-';
-        const hsk = mp['HSK'] || '-';
-        const ranger = mp['Ranger'] || '-';
-        const score = mp['Post Test'] ?? mp['Post-Test'] ?? mp['Score'] ?? '-';
-        
-        // Format nomor HP untuk WhatsApp
-        let phone = String(mp['No HP'] || mp['Phone'] || '').replace(/[^0-9]/g, '');
+        let phone = mp.phone.replace(/[^0-9]/g, '');
         if (phone.startsWith('0')) phone = '62' + phone.slice(1);
         
-        const waText = encodeURIComponent(`Halo ${nama}, mengingatkan untuk jadwal OJT hari ini. Mohon konfirmasi kehadirannya ya.`);
+        const waText = encodeURIComponent(`Halo ${mp.nama}, mengingatkan untuk jadwal OJT hari ini. Mohon konfirmasi kehadirannya ya.`);
         const waLink = phone ? `https://wa.me/${phone}?text=${waText}` : '#';
 
         return `
           <tr class="hover:bg-slate-700/30 transition">
             <td class="py-3 px-4">
-              <div class="font-medium text-white">${nama}</div>
-              <div class="text-[11px] text-slate-400">${staffId}</div>
+              <div class="font-medium text-white">${mp.nama || '-'}</div>
+              <div class="text-[11px] text-slate-400">${mp.staffId || '-'}</div>
             </td>
             <td class="py-3 px-4">
-              <span class="inline-block bg-slate-700 text-slate-200 px-2 py-0.5 rounded text-[11px]">${role}</span>
-              <div class="text-[11px] text-slate-400 mt-1">${batch}</div>
+              <span class="inline-block bg-slate-700 text-slate-200 px-2 py-0.5 rounded text-[11px]">${mp.role || '-'}</span>
+              <div class="text-[11px] text-slate-400 mt-1">${mp.batch ? (mp.batch.toLowerCase().startsWith('batch') ? mp.batch : 'Batch ' + mp.batch) : '-'}</div>
             </td>
             <td class="py-3 px-4">
-              <div class="text-slate-200 font-medium">${hub}</div>
-              <div class="text-[11px] text-emerald-400">${hsk}</div>
+              <div class="text-slate-200 font-medium">${mp.hub || '-'}</div>
+              <div class="text-[11px] text-emerald-400">${mp.hsk || '-'}</div>
             </td>
-            <td class="py-3 px-4 text-slate-300">${ranger}</td>
+            <td class="py-3 px-4 text-slate-300">${mp.ranger || '-'}</td>
             <td class="py-3 px-4">
               <div class="flex items-center justify-center gap-1">
-                ${renderDayBadge(mp['Day 1'])}
-                ${renderDayBadge(mp['Day 2'])}
-                ${renderDayBadge(mp['Day 3'])}
-                ${renderDayBadge(mp['Day 4'])}
-                ${renderDayBadge(mp['Day 5'])}
+                ${renderDayBadge(mp.d1)}
+                ${renderDayBadge(mp.d2)}
+                ${renderDayBadge(mp.d3)}
+                ${renderDayBadge(mp.d4)}
+                ${renderDayBadge(mp.d5)}
               </div>
             </td>
-            <td class="py-3 px-4 text-center font-semibold text-amber-400">${score}</td>
+            <td class="py-3 px-4 text-center font-semibold text-amber-400">${mp.postTest || '-'}</td>
             <td class="py-3 px-4 text-right">
               ${phone 
                 ? `<a href="${waLink}" target="_blank" class="inline-block bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded text-[11px] transition">Chat WA</a>` 
@@ -340,14 +470,13 @@
     function renderDayBadge(status) {
       const val = String(status || '-').trim().toUpperCase();
       let colorClass = 'bg-slate-700/50 text-slate-400';
-      if (val === 'H' || val === 'HADIR') colorClass = 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
-      else if (val === 'TH' || val === 'ALPHA') colorClass = 'bg-rose-500/20 text-rose-400 border border-rose-500/30';
+      if (isPresent(val)) colorClass = 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+      else if (val === 'TH' || val === 'TIDAK HADIR' || val === 'ALPHA' || val === '0') colorClass = 'bg-rose-500/20 text-rose-400 border border-rose-500/30';
       else if (val === 'I' || val === 'S' || val === 'IZIN' || val === 'SAKIT') colorClass = 'bg-amber-500/20 text-amber-400 border border-amber-500/30';
 
-      return `<span class="w-6 h-6 flex items-center justify-center rounded text-[10px] font-medium ${colorClass}">${val.slice(0, 2)}</span>`;
+      return `<span title="${val}" class="w-6 h-6 flex items-center justify-center rounded text-[10px] font-medium ${colorClass}">${val.slice(0, 2)}</span>`;
     }
 
-    // Jalankan saat halaman pertama kali dibuka
     window.addEventListener('DOMContentLoaded', loadData);
   </script>
 </body>
