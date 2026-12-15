@@ -150,24 +150,37 @@
     }
 
     // Normalisasi 1 baris mentah dari Sheet menjadi struktur seragam
-    function normalizeRow(raw) {
-      return {
-        nama: pickField(raw, ['Nama Lengkap', 'Nama', 'Full Name', 'Kandidat']),
-        staffId: pickField(raw, ['Staff ID', 'ID', 'NIK', 'Driver ID']),
-        role: pickField(raw, ['Role', 'Group Role', 'Posisi']),
-        batch: pickField(raw, ['Batch']),
-        hub: pickField(raw, ['HUB', 'Hub', 'Homebase']),
-        hsk: pickField(raw, ['HSK', 'Lokasi HSK', 'Area HSK']),
-        ranger: pickField(raw, ['Ranger', 'PIC', 'Trainer', 'PN_Checker']),
-        phone: pickField(raw, ['No HP', 'Phone', 'No WA', 'WhatsApp', 'No Telp']),
-        d1: pickField(raw, ['Day 1', 'POJ Day 1', 'D1']),
-        d2: pickField(raw, ['Day 2', 'HSK Day 1', 'D2']),
-        d3: pickField(raw, ['Day 3', 'HSK Day 2', 'D3']),
-        d4: pickField(raw, ['Day 4', 'HSK Day 3', 'D4']),
-        d5: pickField(raw, ['Day 5', 'HSK Day 4', 'D5']),
-        postTest: pickField(raw, ['Post Test', 'Post-Test', 'Nilai Post Test', 'Score'])
-      };
+function normalizeRow(raw) {
+  // Baca field secara eksak (case-insensitive) agar tidak tertukar antar kolom
+  function getExact(names) {
+    const keys = Object.keys(raw || {});
+    for (const name of names) {
+      const target = name.trim().toLowerCase();
+      const foundKey = keys.find(k => String(k).trim().toLowerCase() === target);
+      if (foundKey !== undefined && raw[foundKey] !== null && String(raw[foundKey]).trim() !== "") {
+        return String(raw[foundKey]).trim();
+      }
     }
+    return "";
+  }
+
+  return {
+    nama: getExact(['Nama Lengkap', 'Nama', 'Kandidat']),
+    hsk: getExact(['HSK']),
+    batch: getExact(['Batch']),
+    role: getExact(['Role', 'Group Role']),
+    phone: getExact(['Nomor HP', 'No HP', 'WA', 'Phone', 'WhatsApp']),
+    hub: getExact(['HUB', 'Hub']),
+    ranger: getExact(['Ranger']),
+    staffId: getExact(['Staff ID', 'PN_Checker', 'NIK']),
+    d1: getExact(['Day 1', 'POJ Day 1']),
+    d2: getExact(['Day 2', 'HSK Day 1']),
+    d3: getExact(['Day 3', 'HSK Day 2']),
+    d4: getExact(['Day 4', 'HSK Day 3']),
+    d5: getExact(['Day 5', 'HSK Day 4']),
+    postTest: getExact(['Post-Test Day 1', 'Post Test', 'Post-Test', 'Nilai Post Test'])
+  };
+}
 
     async function loadData() {
       const tbody = document.getElementById("tableBody");
