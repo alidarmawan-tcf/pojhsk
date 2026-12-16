@@ -54,7 +54,7 @@
           type="text" 
           id="searchInput" 
           onkeyup="filterData()" 
-          placeholder="Cari Nama, ID, HUB, HSK, Ranger..." 
+          placeholder="Cari Nama, Staff ID, HUB, HSK, Ranger..." 
           class="bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
         >
 
@@ -109,7 +109,7 @@
         <table class="w-full text-left border-collapse">
           <thead>
             <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-600">
-              <th class="py-3.5 px-4">Kandidat / ID</th>
+              <th class="py-3.5 px-4">Kandidat / Staff ID</th>
               <th class="py-3.5 px-4">Role & Batch</th>
               <th class="py-3.5 px-4">HUB / HSK</th>
               <th class="py-3.5 px-4">Ranger</th>
@@ -190,7 +190,8 @@
         phone: getExact(['Nomor HP', 'No HP', 'WA', 'Phone', 'WhatsApp']),
         hub: getExact(['HUB', 'Hub']),
         ranger: getExact(['Ranger']),
-        staffId: getExact(['Staff ID', 'PN_Checker', 'NIK']),
+        staffId: getExact(['Staff ID']),
+        pnChecker: getExact(['PN_Checker', 'PN Checker']),
         d1: getExact(['Day 1', 'POJ Day 1']),
         d2: getExact(['Day 2', 'HSK Day 1']),
         d3: getExact(['Day 3', 'HSK Day 2']),
@@ -302,6 +303,7 @@
         const matchSearch = search === "" ||
           mp.nama.toLowerCase().includes(search) ||
           mp.staffId.toLowerCase().includes(search) ||
+          mp.pnChecker.toLowerCase().includes(search) ||
           mp.hub.toLowerCase().includes(search) ||
           mp.hsk.toLowerCase().includes(search) ||
           mp.ranger.toLowerCase().includes(search);
@@ -461,18 +463,18 @@
         return;
       }
 
-      // Render Mobile Cards (Ranger dan WA Kandidat terpisah)
+      // Render Mobile Cards
       mobileList.innerHTML = data.map(mp => {
         const waLink = buildWaLink(mp);
         const batchLabel = mp.batch ? (mp.batch.toLowerCase().startsWith('batch') ? mp.batch : 'Batch ' + mp.batch) : '-';
 
         return `
           <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
-            <!-- Baris 1: Nama, ID, Role & Batch -->
+            <!-- Baris 1: Nama, Staff ID, Role & Batch -->
             <div class="flex items-start justify-between gap-2">
               <div>
                 <div class="text-base font-bold text-slate-900 leading-snug">${mp.nama || '-'}</div>
-                <div class="text-xs text-slate-500 mt-0.5">ID: <span class="font-medium text-slate-700">${mp.staffId || '-'}</span></div>
+                <div class="text-xs text-slate-500 mt-0.5">Staff ID: <span class="font-medium text-slate-700">${mp.staffId || '-'}</span></div>
               </div>
               <div class="text-right shrink-0">
                 <span class="inline-block bg-slate-100 text-slate-800 border border-slate-200 px-2.5 py-1 rounded-lg text-xs font-semibold">${mp.role || '-'}</span>
@@ -529,7 +531,7 @@
         `;
       }).join('');
 
-      // Render Desktop Table (Kolom Ranger dan WA Kandidat dipisah)
+      // Render Desktop Table
       tbody.innerHTML = data.map(mp => {
         const waLink = buildWaLink(mp);
         const batchLabel = mp.batch ? (mp.batch.toLowerCase().startsWith('batch') ? mp.batch : 'Batch ' + mp.batch) : '-';
@@ -538,7 +540,7 @@
           <tr class="hover:bg-slate-50 transition">
             <td class="py-3 px-4">
               <div class="font-semibold text-slate-900">${mp.nama || '-'}</div>
-              <div class="text-xs text-slate-500">${mp.staffId || '-'}</div>
+              <div class="text-xs text-slate-500">Staff ID: ${mp.staffId || '-'}</div>
             </td>
             <td class="py-3 px-4">
               <span class="inline-block bg-slate-100 text-slate-800 border border-slate-200 px-2.5 py-0.5 rounded-md text-xs font-medium">${mp.role || '-'}</span>
