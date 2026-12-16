@@ -444,13 +444,26 @@
       arrow.textContent = panel.classList.contains("hidden") ? "▼" : "▲";
     }
 
-    function buildWaLink(mp) {
-      let phone = (mp.phone || '').replace(/[^0-9]/g, '');
-      if (phone.startsWith('0')) phone = '62' + phone.slice(1);
-      if (!phone) return null;
-      const waText = encodeURIComponent(`Halo ${mp.nama}, mengingatkan untuk jadwal OJT/HSK hari ini. Mohon konfirmasi kehadirannya ya.`);
-      return `https://wa.me/${phone}?text=${waText}`;
-    }
+function buildWaLink(mp) {
+  let phone = String(mp.phone || '').replace(/\D/g, '');
+  if (!phone) return null;
+
+  if (phone.startsWith('0')) {
+    phone = '62' + phone.slice(1);
+  } else if (phone.startsWith('8')) {
+    phone = '62' + phone;
+  }
+
+  const nama = String(mp.nama || '').trim();
+  const ranger = String(mp.ranger || '').trim() || 'tim Trainer OJT';
+
+  const message =
+    `[Konfirmasi Kehadiran OJT Mitra ASTRO]\n\n` +
+    `Halo ${nama}, saya ${ranger} dari tim Trainer OJT.\n\n` +
+    `Saya ingin melakukan konfirmasi terkait jadwal OJT Day 1 hari ini. Boleh bantu konfirmasi apakah hadir untuk mengikuti sesi OJT hari ini?`;
+
+  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+}
 
     function renderData(data) {
       const tbody = document.getElementById("tableBody");
