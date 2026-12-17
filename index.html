@@ -144,7 +144,7 @@
 
   </div>
 
-  <script>
+<script>
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxvmY_kYLcx66wtWKc6kMNdFfl4i1bUhqAc1fzsjeSWN9pSKdR0EKnVu-0IS_6JVmw9/exec";
 
     let allData = [];
@@ -203,18 +203,48 @@
       };
     }
 
-    async function loadData() {
+    async function loadData(isManualRefresh = false) {
       const tbody = document.getElementById("tableBody");
       const mobileList = document.getElementById("mobileCardList");
       const loadingHtml = `<div class="py-8 text-center text-sm text-slate-500">Memuat data dari Report Master...</div>`;
       mobileList.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-sm text-slate-500 shadow-sm">Memuat data dari Report Master...</div>`;
       tbody.innerHTML = `<tr><td colspan="9">${loadingHtml}</td></tr>`;
 
-      try {
-        const response = await fetch(`${GAS_WEB_APP_URL}?action=report_master`);
-        const json = await response.json();
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 25000);
 
-        if (json.error) throw new Error(json.error);
+      try {
+        const refreshParam = isManualRefresh ? "&refresh=1" : "";
+        const url = `${GAS_WEB_APP_URL}?action=report_master${refreshParam}`;
+
+        const response = await fetch(url, {
+          method: "GET",
+          mode: "cors",
+          redirect: "follow",
+          cache: "no-store",
+          signal: controller.signal
+        });
+
+        clearTimeout(timeoutId);
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status} saat menghubungi Apps Script`);
+        }
+
+        const rawText = await response.text();
+        let json;
+        try {
+          json = JSON.parse(rawText);
+        } catch (e) {
+          throw new Error("Respons Apps Script bukan JSON valid (cek akses Web App: set ke 'Anyone' & deploy versi baru).");
+        }
+
+        if (json && json.status === "error") {
+          throw new Error(json.message || "Error dari Google Apps Script");
+        }
+        if (json && json.error) {
+          throw new Error(json.error);
+        }
 
         const rawRows = Array.isArray(json) ? json : (json.data || []);
         allData = rawRows
@@ -224,8 +254,19 @@
         populateDropdowns(allData);
         filterData();
       } catch (err) {
-        const errHtml = `<div class="py-8 text-center text-sm text-rose-600 font-medium">Gagal mengambil data: ${err.message}</div>`;
-        mobileList.innerHTML = `<div class="bg-white border border-rose-200 rounded-2xl p-6">${errHtml}</div>`;
+        clearTimeout(timeoutId);
+        const msg = err.name === "AbortError"
+          ? "Waktu tunggu habis (25 detik). Cek performa Apps Script / sheet Report Master."
+          : (err.message || "Gagal mengambil data");
+
+        const errHtml = `
+          <div class="py-6 px-4 text-center space-y-2">
+            <div class="text-sm text-rose-600 font-semibold">Gagal mengambil data: ${msg}</div>
+            <div class="text-xs text-slate-500">Pastikan Web App Apps Script sudah di-deploy ke <strong>New version</strong> dengan akses <strong>Anyone</strong>.</div>
+            <button onclick="loadData(true)" class="mt-2 inline-flex items-center justify-center bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg transition">Coba Lagi</button>
+          </div>
+        `;
+        mobileList.innerHTML = `<div class="bg-white border border-rose-200 rounded-2xl p-4">${errHtml}</div>`;
         tbody.innerHTML = `<tr><td colspan="9">${errHtml}</td></tr>`;
       }
     }
@@ -282,7 +323,7 @@
       document.getElementById("roleFilter").value = "";
       document.getElementById("batchFilter").value = "";
       document.getElementById("hubFilter").value = "";
-      
+
       const allHsks = new Set();
       allData.forEach(item => { if (item.hsk) allHsks.add(item.hsk); });
       fillSelect('hskFilter', Array.from(allHsks).sort(), 'Semua HSK');
@@ -365,9 +406,15 @@
       document.getElementById("badgeTotal").textContent = data.length;
       document.getElementById("badgeAvgRate").textContent = activeDays > 0 ? `${Math.round(sumPct / activeDays)}%` : '0%';
 
-      const ctx = document.getElementById('attendanceTrendChart').getContext('2d');
-      if (trendChart) trendChart.destroy();
+      if (trendChart) {
+        trendChart.data.datasets[0].data = percentages;
+        trendChart.data.datasets[1].data = hadirCounts;
+        trendChart.data.datasets[2].data = tidakHadirCounts;
+        trendChart.update('none');
+        return;
+      }
 
+      const ctx = document.getElementById('attendanceTrendChart').getContext('2d');
       trendChart = new Chart(ctx, {
         data: {
           labels: labels,
@@ -444,26 +491,26 @@
       arrow.textContent = panel.classList.contains("hidden") ? "▼" : "▲";
     }
 
-function buildWaLink(mp) {
-  let phone = String(mp.phone || '').replace(/\D/g, '');
-  if (!phone) return null;
+    function buildWaLink(mp) {
+      let phone = String(mp.phone || '').replace(/\D/g, '');
+      if (!phone) return null;
 
-  if (phone.startsWith('0')) {
-    phone = '62' + phone.slice(1);
-  } else if (phone.startsWith('8')) {
-    phone = '62' + phone;
-  }
+      if (phone.startsWith('0')) {
+        phone = '62' + phone.slice(1);
+      } else if (phone.startsWith('8')) {
+        phone = '62' + phone;
+      }
 
-  const nama = String(mp.nama || '').trim();
-  const ranger = String(mp.ranger || '').trim() || 'tim Trainer OJT';
+      const nama = String(mp.nama || '').trim();
+      const ranger = String(mp.ranger || '').trim() || 'tim Trainer OJT';
 
-  const message =
-    `[Konfirmasi Kehadiran OJT Mitra ASTRO]\n\n` +
-    `Halo ${nama}, saya ${ranger} dari tim Trainer OJT.\n\n` +
-    `Saya ingin melakukan konfirmasi terkait jadwal OJT Day 1 hari ini. Boleh bantu konfirmasi apakah hadir untuk mengikuti sesi OJT hari ini?`;
+      const message =
+        `[Konfirmasi Kehadiran OJT Mitra ASTRO]\n\n` +
+        `Halo ${nama}, saya ${ranger} dari tim Trainer OJT.\n\n` +
+        `Saya ingin melakukan konfirmasi terkait jadwal OJT Day 1 hari ini. Boleh bantu konfirmasi apakah hadir untuk mengikuti sesi OJT hari ini?`;
 
-  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
-}
+      return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+    }
 
     function renderData(data) {
       const tbody = document.getElementById("tableBody");
@@ -476,14 +523,12 @@ function buildWaLink(mp) {
         return;
       }
 
-      // Render Mobile Cards
       mobileList.innerHTML = data.map(mp => {
         const waLink = buildWaLink(mp);
         const batchLabel = mp.batch ? (mp.batch.toLowerCase().startsWith('batch') ? mp.batch : 'Batch ' + mp.batch) : '-';
 
         return `
           <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
-            <!-- Baris 1: Nama, Staff ID, Role & Batch -->
             <div class="flex items-start justify-between gap-2">
               <div>
                 <div class="text-base font-bold text-slate-900 leading-snug">${mp.nama || '-'}</div>
@@ -495,13 +540,11 @@ function buildWaLink(mp) {
               </div>
             </div>
 
-            <!-- Baris 2: Info Ranger -->
             <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm text-slate-700">
               <span class="text-slate-500">Ranger:</span>
               <strong class="text-slate-900 ml-1">${mp.ranger || '-'}</strong>
             </div>
 
-            <!-- Baris 3: HUB / HSK & Absensi D1 - D5 -->
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="text-xs sm:text-sm">
                 <span class="font-bold text-slate-800">${mp.hub || '-'}</span>
@@ -517,7 +560,6 @@ function buildWaLink(mp) {
               </div>
             </div>
 
-            <!-- Baris 4: Post-Test Day 1, Quiz Day 4, O-SAT -->
             <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-center">
               <div class="bg-slate-50 rounded-xl py-2 px-1">
                 <div class="text-[11px] font-medium text-slate-500">Post-Test Day 1</div>
@@ -533,7 +575,6 @@ function buildWaLink(mp) {
               </div>
             </div>
 
-            <!-- Baris 5: Aksi WA Kandidat Terpisah -->
             <div class="pt-1">
               ${waLink
                 ? `<a href="${waLink}" target="_blank" class="w-full inline-flex items-center justify-center bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2 px-3 rounded-xl transition shadow-sm">Chat WA Kandidat</a>`
@@ -544,7 +585,6 @@ function buildWaLink(mp) {
         `;
       }).join('');
 
-      // Render Desktop Table
       tbody.innerHTML = data.map(mp => {
         const waLink = buildWaLink(mp);
         const batchLabel = mp.batch ? (mp.batch.toLowerCase().startsWith('batch') ? mp.batch : 'Batch ' + mp.batch) : '-';
@@ -597,7 +637,7 @@ function buildWaLink(mp) {
       return `<span title="${val}" class="w-7 h-7 flex items-center justify-center rounded-lg text-xs font-bold ${colorClass}">${shortText}</span>`;
     }
 
-    window.addEventListener('DOMContentLoaded', loadData);
+    window.addEventListener('DOMContentLoaded', () => loadData(false));
   </script>
 </body>
 </html>
