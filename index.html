@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Monitoring OJT & Training | POJ-HSK</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body class="bg-slate-100 text-slate-900 font-sans antialiased">
   <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
@@ -16,34 +15,13 @@
         <p class="text-xs sm:text-sm text-slate-500">Sumber Data: API_Mirror • SSOT [POJ-HSK] ALL ROLE</p>
       </div>
       <div class="flex items-center gap-2 w-full sm:w-auto">
-        <button onclick="toggleChartPanel()" id="btnToggleChart" class="flex-1 sm:flex-initial justify-center bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs sm:text-sm font-medium px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5">
-          <span>📊 Tren Kehadiran</span>
-          <span id="chartArrow" class="text-xs">▲</span>
-        </button>
         <button onclick="loadData(true)" class="flex-1 sm:flex-initial justify-center bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition shadow-sm">
           Refresh
         </button>
       </div>
     </div>
 
-    <!-- 1. Panel Grafik Analisis Tren Kehadiran (Paling Atas) -->
-    <div id="chartPanel" class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm transition-all">
-      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
-        <div>
-          <h2 class="text-sm sm:text-base font-bold text-slate-900">Tren Kehadiran Harian (Day 1 – Day 5)</h2>
-          <p class="text-xs text-slate-500">Persentase & jumlah kehadiran berdasarkan filter aktif</p>
-        </div>
-        <div class="flex items-center gap-4 text-xs sm:text-sm">
-          <span class="text-slate-600">Total MP: <strong id="badgeTotal" class="text-slate-900">0</strong></span>
-          <span class="text-slate-600">Rata-rata Hadir: <strong id="badgeAvgRate" class="text-emerald-700">0%</strong></span>
-        </div>
-      </div>
-      <div class="h-52 sm:h-60 w-full">
-        <canvas id="attendanceTrendChart"></canvas>
-      </div>
-    </div>
-
-    <!-- 2. Filter & Search Bar (Di Bawah Tren Kehadiran) -->
+    <!-- 1. Filter & Search Bar -->
     <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
         <input type="text" id="searchInput" onkeyup="filterData()" placeholder="Cari Nama, Staff ID, HUB, HSK, Ranger..." class="bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
@@ -71,14 +49,14 @@
       </div>
     </div>
 
-    <!-- 3. Tampilan Mobile Card List (< md) -->
+    <!-- 2. Tampilan Mobile Card List (< md) -->
     <div id="mobileCardList" class="grid grid-cols-1 gap-3 md:hidden">
       <div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-sm text-slate-500 shadow-sm">
         Memuat data dari API_Mirror...
       </div>
     </div>
 
-    <!-- 3. Tampilan Desktop Table (>= md) -->
+    <!-- 2. Tampilan Desktop Table (>= md) -->
     <div class="hidden md:block bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
@@ -115,7 +93,6 @@
   <script>
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxvmY_kYLcx66wtWKc6kMNdFfl4i1bUhqAc1fzsjeSWN9pSKdR0EKnVu-0IS_6JVmw9/exec";
     let allData = [];
-    let trendChart = null;
 
     function scrollToTop() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -311,7 +288,6 @@
       });
 
       document.getElementById("filterCountLabel").textContent = `Menampilkan ${filtered.length} dari ${allData.length} data`;
-      updateTrendChart(filtered);
       renderData(filtered);
     }
 
@@ -323,75 +299,6 @@
     function isAbsent(status) {
       const v = String(status || '').trim().toUpperCase();
       return v === 'TH' || v === 'TIDAK HADIR' || v === 'ALPHA' || v === '0' || v === 'I' || v === 'S' || v === 'IZIN' || v === 'SAKIT';
-    }
-
-    function updateTrendChart(data) {
-      const days = ['d1', 'd2', 'd3', 'd4', 'd5'];
-      const labels = ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5'];
-      const hadirCounts = [0, 0, 0, 0, 0];
-      const tidakHadirCounts = [0, 0, 0, 0, 0];
-      const percentages = [0, 0, 0, 0, 0];
-      let sumPct = 0;
-      let activeDays = 0;
-
-      days.forEach((key, idx) => {
-        let hadir = 0;
-        let th = 0;
-        data.forEach(mp => {
-          if (isPresent(mp[key])) hadir++;
-          else if (isAbsent(mp[key])) th++;
-        });
-        hadirCounts[idx] = hadir;
-        tidakHadirCounts[idx] = th;
-        const totalEvaluated = hadir + th;
-        const pct = totalEvaluated > 0 ? Math.round((hadir / totalEvaluated) * 100) : 0;
-        percentages[idx] = pct;
-        if (totalEvaluated > 0) {
-          sumPct += pct;
-          activeDays++;
-        }
-      });
-
-      document.getElementById("badgeTotal").textContent = data.length;
-      document.getElementById("badgeAvgRate").textContent = activeDays > 0 ? `${Math.round(sumPct / activeDays)}%` : '0%';
-
-      if (trendChart) {
-        trendChart.data.datasets[0].data = percentages;
-        trendChart.data.datasets[1].data = hadirCounts;
-        trendChart.data.datasets[2].data = tidakHadirCounts;
-        trendChart.update('none');
-        return;
-      }
-
-      const ctx = document.getElementById('attendanceTrendChart').getContext('2d');
-      trendChart = new Chart(ctx, {
-        data: {
-          labels: labels,
-          datasets: [
-            { type: 'line', label: 'Persentase Hadir (%)', data: percentages, borderColor: '#059669', backgroundColor: '#059669', borderWidth: 2.5, tension: 0.3, yAxisID: 'y1', pointRadius: 4 },
-            { type: 'bar', label: 'Hadir (Orang)', data: hadirCounts, backgroundColor: 'rgba(16, 185, 129, 0.35)', borderColor: 'rgba(5, 150, 105, 0.9)', borderWidth: 1, borderRadius: 4, yAxisID: 'y' },
-            { type: 'bar', label: 'Tidak Hadir (Orang)', data: tidakHadirCounts, backgroundColor: 'rgba(225, 29, 72, 0.28)', borderColor: 'rgba(225, 29, 72, 0.85)', borderWidth: 1, borderRadius: 4, yAxisID: 'y' }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: { legend: { labels: { color: '#334155', font: { size: 12 } } } },
-          scales: {
-            x: { ticks: { color: '#475569', font: { size: 12 } }, grid: { color: 'rgba(203, 213, 225, 0.5)' } },
-            y: { type: 'linear', position: 'left', beginAtZero: true, ticks: { color: '#475569', font: { size: 12 } }, grid: { color: 'rgba(203, 213, 225, 0.5)' } },
-            y1: { type: 'linear', position: 'right', min: 0, max: 100, ticks: { color: '#059669', font: { size: 12 }, callback: v => v + '%' }, grid: { drawOnChartArea: false } }
-          }
-        }
-      });
-    }
-
-    function toggleChartPanel() {
-      const panel = document.getElementById("chartPanel");
-      const arrow = document.getElementById("chartArrow");
-      panel.classList.toggle("hidden");
-      arrow.textContent = panel.classList.contains("hidden") ? "▼" : "▲";
     }
 
     function buildWaLink(mp) {
