@@ -8,21 +8,19 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body class="bg-slate-100 text-slate-900 font-sans antialiased">
-
   <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
-    
     <!-- Header -->
     <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
       <div>
         <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Dashboard Monitoring OJT</h1>
-        <p class="text-xs sm:text-sm text-slate-500">Sumber Data: Report Master • WIP - SSOT [POJ-HSK] ALL ROLE</p>
+        <p class="text-xs sm:text-sm text-slate-500">Sumber Data: API_Mirror • SSOT [POJ-HSK] ALL ROLE</p>
       </div>
       <div class="flex items-center gap-2 w-full sm:w-auto">
         <button onclick="toggleChartPanel()" id="btnToggleChart" class="flex-1 sm:flex-initial justify-center bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs sm:text-sm font-medium px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5">
           <span>📊 Tren Kehadiran</span>
           <span id="chartArrow" class="text-xs">▲</span>
         </button>
-        <button onclick="loadData()" class="flex-1 sm:flex-initial justify-center bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition shadow-sm">
+        <button onclick="loadData(true)" class="flex-1 sm:flex-initial justify-center bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition shadow-sm">
           Refresh
         </button>
       </div>
@@ -48,49 +46,26 @@
     <!-- 2. Filter & Search Bar (Di Bawah Tren Kehadiran) -->
     <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
-        
-        <!-- Search Input -->
-        <input 
-          type="text" 
-          id="searchInput" 
-          onkeyup="filterData()" 
-          placeholder="Cari Nama, Staff ID, HUB, HSK, Ranger..." 
-          class="bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
-        >
-
-        <!-- Role Filter -->
+        <input type="text" id="searchInput" onkeyup="filterData()" placeholder="Cari Nama, Staff ID, HUB, HSK, Ranger..." class="bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
         <select id="roleFilter" onchange="filterData()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
           <option value="">Semua Role</option>
         </select>
-
-        <!-- Batch Filter -->
         <select id="batchFilter" onchange="filterData()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
           <option value="">Semua Batch</option>
         </select>
-
-        <!-- HUB Filter -->
         <select id="hubFilter" onchange="onHubChange()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
           <option value="">Semua HUB</option>
         </select>
-
-        <!-- HSK Filter -->
         <select id="hskFilter" onchange="filterData()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
           <option value="">Semua HSK</option>
         </select>
-
-        <!-- Ranger Filter -->
         <select id="rangerFilter" onchange="filterData()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
           <option value="">Semua Ranger</option>
         </select>
       </div>
-
-      <!-- Baris Info Hasil & Tombol Reset -->
       <div class="flex justify-between items-center pt-1">
         <span id="filterCountLabel" class="text-xs sm:text-sm text-slate-500">Menampilkan 0 data</span>
-        <button 
-          onclick="resetFilters()" 
-          class="text-xs sm:text-sm font-medium text-rose-700 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3.5 py-1.5 rounded-xl transition"
-        >
+        <button onclick="resetFilters()" class="text-xs sm:text-sm font-medium text-rose-700 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3.5 py-1.5 rounded-xl transition">
           Reset Filter
         </button>
       </div>
@@ -99,7 +74,7 @@
     <!-- 3. Tampilan Mobile Card List (< md) -->
     <div id="mobileCardList" class="grid grid-cols-1 gap-3 md:hidden">
       <div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-sm text-slate-500 shadow-sm">
-        Memuat data dari Report Master...
+        Memuat data dari API_Mirror...
       </div>
     </div>
 
@@ -122,7 +97,7 @@
           </thead>
           <tbody id="tableBody" class="divide-y divide-slate-200 text-sm">
             <tr>
-              <td colspan="9" class="py-8 text-center text-slate-500">Memuat data dari Report Master...</td>
+              <td colspan="9" class="py-8 text-center text-slate-500">Memuat data dari API_Mirror...</td>
             </tr>
           </tbody>
         </table>
@@ -130,31 +105,20 @@
     </div>
 
     <!-- Tombol Floating Scroll to Top -->
-    <button
-      id="scrollToTopBtn"
-      onclick="scrollToTop()"
-      aria-label="Kembali ke atas"
-      title="Kembali ke atas"
-      class="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-50 hidden items-center justify-center w-12 h-12 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white shadow-lg border border-emerald-500/40 transition-all duration-200"
-    >
+    <button id="scrollToTopBtn" onclick="scrollToTop()" aria-label="Kembali ke atas" title="Kembali ke atas" class="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-50 hidden items-center justify-center w-12 h-12 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white shadow-lg border border-emerald-500/40 transition-all duration-200">
       <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
         <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
       </svg>
     </button>
-
   </div>
 
-<script>
+  <script>
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxvmY_kYLcx66wtWKc6kMNdFfl4i1bUhqAc1fzsjeSWN9pSKdR0EKnVu-0IS_6JVmw9/exec";
-
     let allData = [];
     let trendChart = null;
 
     function scrollToTop() {
-      window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
-      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     window.addEventListener('scroll', () => {
@@ -181,7 +145,6 @@
         }
         return "";
       }
-
       return {
         nama: getExact(['Nama Lengkap', 'Nama', 'Kandidat']),
         hsk: getExact(['HSK']),
@@ -206,17 +169,16 @@
     async function loadData(isManualRefresh = false) {
       const tbody = document.getElementById("tableBody");
       const mobileList = document.getElementById("mobileCardList");
-      const loadingHtml = `<div class="py-8 text-center text-sm text-slate-500">Memuat data dari Report Master...</div>`;
-      mobileList.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-sm text-slate-500 shadow-sm">Memuat data dari Report Master...</div>`;
+      const loadingHtml = `<div class="py-8 text-center text-sm text-slate-500">Memuat data dari API_Mirror...</div>`;
+      mobileList.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-sm text-slate-500 shadow-sm">Memuat data dari API_Mirror...</div>`;
       tbody.innerHTML = `<tr><td colspan="9">${loadingHtml}</td></tr>`;
 
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 25000);
 
       try {
-        const refreshParam = isManualRefresh ? "&refresh=1" : "";
-        const url = `${GAS_WEB_APP_URL}?action=report_master${refreshParam}`;
-
+        const refreshParam = isManualRefresh ? "?refresh=1" : "";
+        const url = `${GAS_WEB_APP_URL}${refreshParam}`;
         const response = await fetch(url, {
           method: "GET",
           mode: "cors",
@@ -224,7 +186,6 @@
           cache: "no-store",
           signal: controller.signal
         });
-
         clearTimeout(timeoutId);
 
         if (!response.ok) {
@@ -256,9 +217,8 @@
       } catch (err) {
         clearTimeout(timeoutId);
         const msg = err.name === "AbortError"
-          ? "Waktu tunggu habis (25 detik). Cek performa Apps Script / sheet Report Master."
+          ? "Waktu tunggu habis (25 detik). Cek performa Apps Script / sheet API_Mirror."
           : (err.message || "Gagal mengambil data");
-
         const errHtml = `
           <div class="py-6 px-4 text-center space-y-2">
             <div class="text-sm text-rose-600 font-semibold">Gagal mengambil data: ${msg}</div>
@@ -277,7 +237,6 @@
       const hubs = new Set();
       const hsks = new Set();
       const rangers = new Set();
-
       data.forEach(item => {
         if (item.role) roles.add(item.role);
         if (item.batch) batches.add(item.batch);
@@ -285,7 +244,6 @@
         if (item.hsk) hsks.add(item.hsk);
         if (item.ranger) rangers.add(item.ranger);
       });
-
       fillSelect('roleFilter', Array.from(roles).sort(), 'Semua Role');
       fillSelect('batchFilter', Array.from(batches).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })), 'Semua Batch', 'Batch ');
       fillSelect('hubFilter', Array.from(hubs).sort(), 'Semua HUB');
@@ -296,13 +254,11 @@
     function onHubChange() {
       const selectedHub = document.getElementById("hubFilter").value;
       const hsks = new Set();
-
       allData.forEach(item => {
         if (selectedHub === "" || item.hub === selectedHub) {
           if (item.hsk) hsks.add(item.hsk);
         }
       });
-
       fillSelect('hskFilter', Array.from(hsks).sort(), 'Semua HSK');
       filterData();
     }
@@ -323,11 +279,9 @@
       document.getElementById("roleFilter").value = "";
       document.getElementById("batchFilter").value = "";
       document.getElementById("hubFilter").value = "";
-
       const allHsks = new Set();
       allData.forEach(item => { if (item.hsk) allHsks.add(item.hsk); });
       fillSelect('hskFilter', Array.from(allHsks).sort(), 'Semua HSK');
-
       document.getElementById("rangerFilter").value = "";
       filterData();
     }
@@ -348,13 +302,11 @@
           mp.hub.toLowerCase().includes(search) ||
           mp.hsk.toLowerCase().includes(search) ||
           mp.ranger.toLowerCase().includes(search);
-
         const matchRole = role === "" || mp.role === role;
         const matchBatch = batch === "" || mp.batch === batch;
         const matchHub = hub === "" || mp.hub === hub;
         const matchHsk = hsk === "" || mp.hsk === hsk;
         const matchRanger = ranger === "" || mp.ranger === ranger;
-
         return matchSearch && matchRole && matchBatch && matchHub && matchHsk && matchRanger;
       });
 
@@ -379,7 +331,6 @@
       const hadirCounts = [0, 0, 0, 0, 0];
       const tidakHadirCounts = [0, 0, 0, 0, 0];
       const percentages = [0, 0, 0, 0, 0];
-
       let sumPct = 0;
       let activeDays = 0;
 
@@ -392,11 +343,9 @@
         });
         hadirCounts[idx] = hadir;
         tidakHadirCounts[idx] = th;
-
         const totalEvaluated = hadir + th;
         const pct = totalEvaluated > 0 ? Math.round((hadir / totalEvaluated) * 100) : 0;
         percentages[idx] = pct;
-
         if (totalEvaluated > 0) {
           sumPct += pct;
           activeDays++;
@@ -419,66 +368,20 @@
         data: {
           labels: labels,
           datasets: [
-            {
-              type: 'line',
-              label: 'Persentase Hadir (%)',
-              data: percentages,
-              borderColor: '#059669',
-              backgroundColor: '#059669',
-              borderWidth: 2.5,
-              tension: 0.3,
-              yAxisID: 'y1',
-              pointRadius: 4
-            },
-            {
-              type: 'bar',
-              label: 'Hadir (Orang)',
-              data: hadirCounts,
-              backgroundColor: 'rgba(16, 185, 129, 0.35)',
-              borderColor: 'rgba(5, 150, 105, 0.9)',
-              borderWidth: 1,
-              borderRadius: 4,
-              yAxisID: 'y'
-            },
-            {
-              type: 'bar',
-              label: 'Tidak Hadir (Orang)',
-              data: tidakHadirCounts,
-              backgroundColor: 'rgba(225, 29, 72, 0.28)',
-              borderColor: 'rgba(225, 29, 72, 0.85)',
-              borderWidth: 1,
-              borderRadius: 4,
-              yAxisID: 'y'
-            }
+            { type: 'line', label: 'Persentase Hadir (%)', data: percentages, borderColor: '#059669', backgroundColor: '#059669', borderWidth: 2.5, tension: 0.3, yAxisID: 'y1', pointRadius: 4 },
+            { type: 'bar', label: 'Hadir (Orang)', data: hadirCounts, backgroundColor: 'rgba(16, 185, 129, 0.35)', borderColor: 'rgba(5, 150, 105, 0.9)', borderWidth: 1, borderRadius: 4, yAxisID: 'y' },
+            { type: 'bar', label: 'Tidak Hadir (Orang)', data: tidakHadirCounts, backgroundColor: 'rgba(225, 29, 72, 0.28)', borderColor: 'rgba(225, 29, 72, 0.85)', borderWidth: 1, borderRadius: 4, yAxisID: 'y' }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
-          plugins: {
-            legend: { labels: { color: '#334155', font: { size: 12 } } }
-          },
+          plugins: { legend: { labels: { color: '#334155', font: { size: 12 } } } },
           scales: {
-            x: {
-              ticks: { color: '#475569', font: { size: 12 } },
-              grid: { color: 'rgba(203, 213, 225, 0.5)' }
-            },
-            y: {
-              type: 'linear',
-              position: 'left',
-              beginAtZero: true,
-              ticks: { color: '#475569', font: { size: 12 } },
-              grid: { color: 'rgba(203, 213, 225, 0.5)' }
-            },
-            y1: {
-              type: 'linear',
-              position: 'right',
-              min: 0,
-              max: 100,
-              ticks: { color: '#059669', font: { size: 12 }, callback: v => v + '%' },
-              grid: { drawOnChartArea: false }
-            }
+            x: { ticks: { color: '#475569', font: { size: 12 } }, grid: { color: 'rgba(203, 213, 225, 0.5)' } },
+            y: { type: 'linear', position: 'left', beginAtZero: true, ticks: { color: '#475569', font: { size: 12 } }, grid: { color: 'rgba(203, 213, 225, 0.5)' } },
+            y1: { type: 'linear', position: 'right', min: 0, max: 100, ticks: { color: '#059669', font: { size: 12 }, callback: v => v + '%' }, grid: { drawOnChartArea: false } }
           }
         }
       });
@@ -494,28 +397,19 @@
     function buildWaLink(mp) {
       let phone = String(mp.phone || '').replace(/\D/g, '');
       if (!phone) return null;
-
-      if (phone.startsWith('0')) {
-        phone = '62' + phone.slice(1);
-      } else if (phone.startsWith('8')) {
-        phone = '62' + phone;
-      }
-
+      if (phone.startsWith('0')) phone = '62' + phone.slice(1);
+      else if (phone.startsWith('8')) phone = '62' + phone;
       const nama = String(mp.nama || '').trim();
       const ranger = String(mp.ranger || '').trim() || 'tim Trainer OJT';
-
-      const message =
-        `[Konfirmasi Kehadiran OJT Mitra ASTRO]\n\n` +
+      const message = `[Konfirmasi Kehadiran OJT Mitra ASTRO]\n\n` +
         `Halo ${nama}, saya ${ranger} dari tim Trainer OJT.\n\n` +
         `Saya ingin melakukan konfirmasi terkait jadwal OJT Day 1 hari ini. Boleh bantu konfirmasi apakah hadir untuk mengikuti sesi OJT hari ini?`;
-
       return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
     }
 
     function renderData(data) {
       const tbody = document.getElementById("tableBody");
       const mobileList = document.getElementById("mobileCardList");
-
       if (data.length === 0) {
         const emptyMsg = `<div class="py-8 text-center text-sm text-slate-500">Tidak ada data yang cocok dengan filter.</div>`;
         mobileList.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-6">${emptyMsg}</div>`;
@@ -526,7 +420,6 @@
       mobileList.innerHTML = data.map(mp => {
         const waLink = buildWaLink(mp);
         const batchLabel = mp.batch ? (mp.batch.toLowerCase().startsWith('batch') ? mp.batch : 'Batch ' + mp.batch) : '-';
-
         return `
           <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
             <div class="flex items-start justify-between gap-2">
@@ -539,12 +432,9 @@
                 <div class="text-xs text-slate-500 mt-1 font-medium">${batchLabel}</div>
               </div>
             </div>
-
             <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm text-slate-700">
-              <span class="text-slate-500">Ranger:</span>
-              <strong class="text-slate-900 ml-1">${mp.ranger || '-'}</strong>
+              <span class="text-slate-500">Ranger:</span> <strong class="text-slate-900 ml-1">${mp.ranger || '-'}</strong>
             </div>
-
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="text-xs sm:text-sm">
                 <span class="font-bold text-slate-800">${mp.hub || '-'}</span>
@@ -552,14 +442,9 @@
                 <span class="font-semibold text-emerald-700">${mp.hsk || '-'}</span>
               </div>
               <div class="flex items-center gap-1">
-                ${renderDayBadge(mp.d1)}
-                ${renderDayBadge(mp.d2)}
-                ${renderDayBadge(mp.d3)}
-                ${renderDayBadge(mp.d4)}
-                ${renderDayBadge(mp.d5)}
+                ${renderDayBadge(mp.d1)} ${renderDayBadge(mp.d2)} ${renderDayBadge(mp.d3)} ${renderDayBadge(mp.d4)} ${renderDayBadge(mp.d5)}
               </div>
             </div>
-
             <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-center">
               <div class="bg-slate-50 rounded-xl py-2 px-1">
                 <div class="text-[11px] font-medium text-slate-500">Post-Test Day 1</div>
@@ -574,12 +459,10 @@
                 <div class="text-sm font-bold text-amber-900 mt-0.5">${mp.osat || '-'}</div>
               </div>
             </div>
-
             <div class="pt-1">
               ${waLink
                 ? `<a href="${waLink}" target="_blank" class="w-full inline-flex items-center justify-center bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2 px-3 rounded-xl transition shadow-sm">Chat WA Kandidat</a>`
-                : `<div class="w-full text-center text-xs text-slate-400 bg-slate-100 py-2 px-3 rounded-xl">WA Kandidat Tidak Tersedia</div>`
-              }
+                : `<div class="w-full text-center text-xs text-slate-400 bg-slate-100 py-2 px-3 rounded-xl">WA Kandidat Tidak Tersedia</div>`}
             </div>
           </div>
         `;
@@ -588,7 +471,6 @@
       tbody.innerHTML = data.map(mp => {
         const waLink = buildWaLink(mp);
         const batchLabel = mp.batch ? (mp.batch.toLowerCase().startsWith('batch') ? mp.batch : 'Batch ' + mp.batch) : '-';
-
         return `
           <tr class="hover:bg-slate-50 transition">
             <td class="py-3 px-4">
@@ -605,18 +487,11 @@
             </td>
             <td class="py-3 px-4 font-medium text-slate-800">${mp.ranger || '-'}</td>
             <td class="py-3 px-4 text-center">
-              ${waLink
-                ? `<a href="${waLink}" target="_blank" class="inline-block bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">Chat WA</a>`
-                : `<span class="text-xs text-slate-400">No HP -</span>`
-              }
+              ${waLink ? `<a href="${waLink}" target="_blank" class="inline-block bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">Chat WA</a>` : `<span class="text-xs text-slate-400">No HP -</span>`}
             </td>
             <td class="py-3 px-4">
               <div class="flex items-center justify-center gap-1">
-                ${renderDayBadge(mp.d1)}
-                ${renderDayBadge(mp.d2)}
-                ${renderDayBadge(mp.d3)}
-                ${renderDayBadge(mp.d4)}
-                ${renderDayBadge(mp.d5)}
+                ${renderDayBadge(mp.d1)} ${renderDayBadge(mp.d2)} ${renderDayBadge(mp.d3)} ${renderDayBadge(mp.d4)} ${renderDayBadge(mp.d5)}
               </div>
             </td>
             <td class="py-3 px-4 text-center font-bold text-slate-900">${mp.postTestDay1 || '-'}</td>
@@ -632,7 +507,6 @@
       let colorClass = 'bg-slate-100 text-slate-500 border border-slate-200';
       if (isPresent(val)) colorClass = 'bg-emerald-100 text-emerald-800 border border-emerald-300';
       else if (isAbsent(val)) colorClass = 'bg-rose-100 text-rose-800 border border-rose-300';
-
       const shortText = val === 'HADIR' ? 'HA' : (val === 'TIDAK HADIR' ? 'TI' : val.slice(0, 2));
       return `<span title="${val}" class="w-7 h-7 flex items-center justify-center rounded-lg text-xs font-bold ${colorClass}">${shortText}</span>`;
     }
